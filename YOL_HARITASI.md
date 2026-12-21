@@ -28,4 +28,4 @@
 4. Front-End Tasarım Kalitesi
 
 ## GitHub
-https://github.com/KENDI_LINKINI_YAZ/skillswap
+https://github.com/nisadogan111/skillswap
