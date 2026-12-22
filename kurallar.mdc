@@ -1,9 +1,0 @@
----
-alwaysApply: true
----
-# SkillSwap 4 Temel İlke
-
-1. GÜVENLİK: Tüm girdiler Zod ile doğrulanır, .env commit edilmez, yetki kontrolü zorunlu.
-2. PERFORMANS: Prisma select daralt, indeks kullan, next/image kullan.
-3. UX: Her işlemde loading/skeleton, hata mesajı toast ile gösterilir.
-4. FRONT-END TASARIM: shadcn/ui + Tailwind, mobile-first, tutarlı tema.
