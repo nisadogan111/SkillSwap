@@ -1,12 +1,11 @@
 import { PrismaClient, SkillType, SkillLevel, MatchStatus } from "@prisma/client";
-import { randomBytes, scryptSync } from "node:crypto";
+import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
+// src/lib/password.ts ile aynı maliyet faktörü kullanılmalı.
 function hashPassword(plainText) {
-  const salt = randomBytes(16).toString("hex");
-  const derivedKey = scryptSync(plainText, salt, 64).toString("hex");
-  return `${salt}:${derivedKey}`;
+  return bcrypt.hashSync(plainText, 12);
 }
 
 async function main() {
@@ -56,7 +55,7 @@ async function main() {
 
   const ayse = await prisma.user.upsert({
     where: { email: "ayse@skillswap.dev" },
-    update: { name: "Ayşe Yılmaz" },
+    update: { name: "Ayşe Yılmaz", passwordHash: hashPassword("SkillSwap123!") },
     create: {
       email: "ayse@skillswap.dev",
       passwordHash: hashPassword("SkillSwap123!"),
@@ -68,7 +67,7 @@ async function main() {
 
   const mert = await prisma.user.upsert({
     where: { email: "mert@skillswap.dev" },
-    update: { name: "Mert Demir" },
+    update: { name: "Mert Demir", passwordHash: hashPassword("SkillSwap123!") },
     create: {
       email: "mert@skillswap.dev",
       passwordHash: hashPassword("SkillSwap123!"),
@@ -80,7 +79,7 @@ async function main() {
 
   const zeynep = await prisma.user.upsert({
     where: { email: "zeynep@skillswap.dev" },
-    update: { name: "Zeynep Kaya" },
+    update: { name: "Zeynep Kaya", passwordHash: hashPassword("SkillSwap123!") },
     create: {
       email: "zeynep@skillswap.dev",
       passwordHash: hashPassword("SkillSwap123!"),

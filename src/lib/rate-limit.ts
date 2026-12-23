@@ -1,0 +1,60 @@
+// Bellek içi sabit pencere rate limiter.
+// Tek sunucu süreci için yeterlidir; Vercel gibi çok örnekli ortamlarda
+// (Faz 16) Upstash Redis gibi paylaşımlı bir depoya taşınmalıdır.
+
+type Bucket = { count: number; resetAt: number };
+
+const buckets = new Map<string, Bucket>();
+const MAX_BUCKETS = 10_000;
+
+export type RateLimitResult = {
+  success: boolean;
+  remaining: number;
+  retryAfterSeconds: number;
+};
+
+export function rateLimit(
+  key: string,
+  { limit, windowMs }: { limit: number; windowMs: number }
+): RateLimitResult {
+  const now = Date.now();
+
+  if (buckets.size > MAX_BUCKETS) {
+    buckets.forEach((b, k) => {
+      if (b.resetAt <= now) buckets.delete(k);
+    });
+  }
+
+  const bucket = buckets.get(key);
+
+  if (!bucket || bucket.resetAt <= now) {
+    buckets.set(key, { count: 1, resetAt: now + windowMs });
+    return { success: true, remaining: limit - 1, retryAfterSeconds: 0 };
+  }
+
+  if (bucket.count >= limit) {
+    return {
+      success: false,
+      remaining: 0,
+      retryAfterSeconds: Math.ceil((bucket.resetAt - now) / 1000),
+    };
+  }
+
+  bucket.count += 1;
+  return { success: true, remaining: limit - bucket.count, retryAfterSeconds: 0 };
+}
+
+export function resetRateLimit(key: string) {
+  buckets.delete(key);
+}
+
+export function getClientIp(headers: Headers): string {
+  const forwarded = headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return headers.get("x-real-ip") ?? "unknown";
+}
+
+export const AUTH_RATE_LIMITS = {
+  login: { limit: 5, windowMs: 15 * 60 * 1000 },
+  register: { limit: 5, windowMs: 60 * 60 * 1000 },
+} as const;
