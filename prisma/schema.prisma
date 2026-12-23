@@ -1,0 +1,11 @@
+// Prisma şema dosyası — Faz 2: Veritabanı Bağlantısı
+// Modeller Faz 3'te eklenecektir.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
