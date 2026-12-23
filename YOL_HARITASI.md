@@ -20,7 +20,7 @@
 - [x] Faz 4: Kimlik Doğrulama Kurulumu -> faz-4.md
 - [x] Faz 5: Kayıt ve Giriş Sayfaları -> faz-5.md
 - [x] Faz 6: Profil Sayfası -> faz-6.md
-- [ ] Faz 7: Beceri Ekleme -> faz-7.md
+- [x] Faz 7: Beceri Ekleme -> faz-7.md
 - [ ] Faz 8: Beceri Listeleme -> faz-8.md
 - [ ] Faz 9: Beceri Arama ve Filtre -> faz-9.md
 - [ ] Faz 10: Beceri Detay Sayfası -> faz-10.md

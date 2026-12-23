@@ -28,9 +28,14 @@ export default async function MyProfilePage() {
         <Link href="/" className="text-lg font-semibold tracking-tight">
           SkillSwap
         </Link>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/dashboard">Panel</Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/skills/new">Becerilerim</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/dashboard">Panel</Link>
+          </Button>
+        </div>
       </header>
 
       <main className="flex flex-col gap-6">

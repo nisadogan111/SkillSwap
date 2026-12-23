@@ -41,6 +41,7 @@ model User {
   updatedAt    DateTime @updatedAt
 
   userSkills           UserSkill[]
+  createdSkills        Skill[]        @relation("SkillCreator")
   sentMatches          Match[]        @relation("MatchRequester")
   receivedMatches      Match[]        @relation("MatchReceiver")
   conversationsAsUserA Conversation[] @relation("ConversationUserA")
@@ -56,12 +57,16 @@ model Skill {
   slug        String   @unique
   category    String
   description String?
+  // Katalog paylaşımlıdır; yalnızca oluşturan kullanıcı düzenleyip silebilir.
+  createdById String?
   createdAt   DateTime @default(now())
 
+  createdBy  User?       @relation("SkillCreator", fields: [createdById], references: [id], onDelete: SetNull)
   userSkills UserSkill[]
 
-  @@index([category])
+  @@index([category, name])
   @@index([name])
+  @@index([createdById])
 }
 
 model UserSkill {

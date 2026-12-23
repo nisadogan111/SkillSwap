@@ -62,3 +62,10 @@ export const AUTH_RATE_LIMITS = {
 export const PROFILE_RATE_LIMITS = {
   update: { limit: 20, windowMs: 10 * 60 * 1000 },
 } as const;
+
+export const SKILL_RATE_LIMITS = {
+  // Katalog herkese açık olduğu için yeni beceri oluşturma daha sıkı sınırlanır.
+  createSkill: { limit: 10, windowMs: 60 * 60 * 1000 },
+  mutateSkill: { limit: 20, windowMs: 10 * 60 * 1000 },
+  mutateUserSkill: { limit: 60, windowMs: 10 * 60 * 1000 },
+} as const;

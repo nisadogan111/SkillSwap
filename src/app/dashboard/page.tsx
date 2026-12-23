@@ -31,7 +31,10 @@ export default async function DashboardPage() {
         <Link href="/" className="text-lg font-semibold tracking-tight">
           SkillSwap
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/skills/new">Beceri ekle</Link>
+          </Button>
           <Button asChild variant="ghost" size="sm">
             <Link href="/profile">Profilim</Link>
           </Button>
