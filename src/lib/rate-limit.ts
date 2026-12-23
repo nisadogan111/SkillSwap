@@ -69,3 +69,7 @@ export const SKILL_RATE_LIMITS = {
   mutateSkill: { limit: 20, windowMs: 10 * 60 * 1000 },
   mutateUserSkill: { limit: 60, windowMs: 10 * 60 * 1000 },
 } as const;
+
+export const MATCH_RATE_LIMITS = {
+  create: { limit: 20, windowMs: 10 * 60 * 1000 },
+} as const;

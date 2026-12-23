@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { SkillTypeBadge } from "@/components/skills/skill-type-badge";
@@ -189,31 +190,34 @@ export function SkillsDirectory({
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {categoryItems.map((item) => (
-                    <Card
+                    <Link
                       key={item.id}
-                      className="flex flex-col justify-between transition-shadow hover:shadow-md"
+                      href={`/skills/${item.id}`}
+                      className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <CardHeader className="space-y-2 pb-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <CardTitle className="text-base leading-snug">
-                            {item.skill.name}
-                          </CardTitle>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          <SkillTypeBadge type={item.type} />
-                          <Badge variant="secondary">
-                            {SKILL_LEVEL_LABELS[item.level]}
-                          </Badge>
-                        </div>
-                      </CardHeader>
-                      {(item.notes || item.skill.description) ? (
-                        <CardContent className="pt-0">
-                          <p className="line-clamp-3 text-sm text-muted-foreground">
-                            {item.notes ?? item.skill.description}
-                          </p>
-                        </CardContent>
-                      ) : null}
-                    </Card>
+                      <Card className="flex h-full flex-col justify-between transition-shadow group-hover:shadow-md">
+                        <CardHeader className="space-y-2 pb-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <CardTitle className="text-base leading-snug group-hover:underline">
+                              {item.skill.name}
+                            </CardTitle>
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            <SkillTypeBadge type={item.type} />
+                            <Badge variant="secondary">
+                              {SKILL_LEVEL_LABELS[item.level]}
+                            </Badge>
+                          </div>
+                        </CardHeader>
+                        {(item.notes || item.skill.description) ? (
+                          <CardContent className="pt-0">
+                            <p className="line-clamp-3 text-sm text-muted-foreground">
+                              {item.notes ?? item.skill.description}
+                            </p>
+                          </CardContent>
+                        ) : null}
+                      </Card>
+                    </Link>
                   ))}
                 </div>
               </section>

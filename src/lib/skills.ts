@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
@@ -30,6 +31,47 @@ export type SkillDto = Prisma.SkillGetPayload<{ select: typeof skillSelect }>;
 export type UserSkillDto = Prisma.UserSkillGetPayload<{
   select: typeof userSkillSelect;
 }>;
+
+export const userSkillDetailSelect = {
+  id: true,
+  type: true,
+  level: true,
+  notes: true,
+  createdAt: true,
+  skill: {
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      category: true,
+      description: true,
+    },
+  },
+  user: {
+    select: {
+      id: true,
+      name: true,
+      avatarUrl: true,
+      location: true,
+      bio: true,
+    },
+  },
+} satisfies Prisma.UserSkillSelect;
+
+export type UserSkillDetailDto = Prisma.UserSkillGetPayload<{
+  select: typeof userSkillDetailSelect;
+}>;
+
+// React.cache: generateMetadata ve sayfa bileşeni aynı istek içinde tek DB sorgusu atar.
+export const getUserSkillDetail = cache(
+  async (id: string): Promise<UserSkillDetailDto | null> => {
+    if (!isValidId(id)) return null;
+    return prisma.userSkill.findUnique({
+      where: { id },
+      select: userSkillDetailSelect,
+    });
+  }
+);
 
 // cuid ~25 karakterdir; anlamsız uzun girdiler veritabanına hiç gitmez.
 export function isValidId(id: string) {
