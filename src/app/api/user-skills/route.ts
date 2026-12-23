@@ -29,6 +29,7 @@ export async function GET(request: Request) {
     limit: searchParams.get("limit") ?? undefined,
     type: searchParams.get("type") ?? undefined,
     category: searchParams.get("category") ?? undefined,
+    q: searchParams.get("q") ?? undefined,
   });
   if (!parsed.success) return validationErrorResponse(parsed.error);
 

@@ -6,7 +6,10 @@ import { auth } from "@/auth";
 import { SkillsDirectory } from "@/components/skills/skills-directory";
 import { Button } from "@/components/ui/button";
 import { getUserSkillsPage } from "@/lib/skills";
-import { userSkillQuerySchema } from "@/lib/validations/skill";
+import {
+  USER_SKILLS_DEFAULT_LIMIT,
+  userSkillQuerySchema,
+} from "@/lib/validations/skill";
 
 export const metadata: Metadata = {
   title: "Becerilerim",
@@ -31,11 +34,18 @@ export default async function SkillsPage({ searchParams }: SkillsPageProps) {
     limit: firstParam(searchParams?.limit),
     type: firstParam(searchParams?.type),
     category: firstParam(searchParams?.category),
+    q: firstParam(searchParams?.q),
   });
 
   const query = parsed.success
     ? parsed.data
-    : { page: 1, limit: 12, type: undefined, category: undefined };
+    : {
+        page: 1,
+        limit: USER_SKILLS_DEFAULT_LIMIT,
+        type: undefined,
+        category: undefined,
+        q: undefined,
+      };
 
   const { items, pagination, summary } = await getUserSkillsPage(
     session.user.id,
@@ -89,7 +99,7 @@ export default async function SkillsPage({ searchParams }: SkillsPageProps) {
           }))}
           pagination={pagination}
           summary={summary}
-          filters={{ type: query.type, category: query.category }}
+          filters={{ type: query.type, category: query.category, q: query.q }}
         />
       </main>
     </div>

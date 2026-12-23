@@ -2,12 +2,14 @@
 // İlkeler: Güvenlik (passwordHash), Performans (indeksler), Tasarım (net ER)
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [pg_trgm]
 }
 
 enum SkillType {
@@ -67,6 +69,9 @@ model Skill {
   @@index([category, name])
   @@index([name])
   @@index([createdById])
+  // Faz 9: "contains / insensitive" (ILIKE '%q%') aramaları için trigram indeksleri.
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Skill_name_trgm_idx")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "Skill_description_trgm_idx")
 }
 
 model UserSkill {

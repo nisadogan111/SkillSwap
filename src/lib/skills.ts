@@ -51,9 +51,22 @@ export type GetUserSkillsPageOptions = {
   limit?: number;
   type?: SkillTypeValue;
   category?: SkillCategory;
+  q?: string;
 };
 
+function buildSearchFilter(q: string): Prisma.UserSkillWhereInput {
+  const contains = { contains: q, mode: "insensitive" } as const;
+  return {
+    OR: [
+      { skill: { name: contains } },
+      { skill: { description: contains } },
+      { notes: contains },
+    ],
+  };
+}
+
 // Yalnızca oturumdaki kullanıcının (userId) becerilerini sayfalı döndürür.
+// userId indeksi sonucu en fazla MAX_USER_SKILLS satıra daraltır; arama bu küme üzerinde çalışır.
 export async function getUserSkillsPage(
   userId: string,
   options: GetUserSkillsPageOptions = {}
@@ -65,6 +78,7 @@ export async function getUserSkillsPage(
     userId,
     ...(options.type ? { type: options.type } : {}),
     ...(options.category ? { skill: { category: options.category } } : {}),
+    ...(options.q ? { AND: [buildSearchFilter(options.q)] } : {}),
   };
 
   const [total, typeCounts] = await Promise.all([

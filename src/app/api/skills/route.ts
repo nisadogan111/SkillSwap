@@ -37,10 +37,18 @@ export async function GET(request: Request) {
 
   try {
     // Skill_category_name_idx: kategori filtresi + isme göre sıralama.
+    // Skill_*_trgm_idx (GIN, pg_trgm): ILIKE '%q%' aramaları tam tablo taraması yapmaz.
     const skills = await prisma.skill.findMany({
       where: {
         ...(category ? { category } : {}),
-        ...(q ? { name: { contains: q, mode: "insensitive" } } : {}),
+        ...(q
+          ? {
+              OR: [
+                { name: { contains: q, mode: "insensitive" } },
+                { description: { contains: q, mode: "insensitive" } },
+              ],
+            }
+          : {}),
       },
       select: skillSelect,
       orderBy: { name: "asc" },

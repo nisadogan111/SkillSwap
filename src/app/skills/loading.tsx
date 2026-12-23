@@ -26,7 +26,13 @@ export default function SkillsLoading() {
           <Skeleton className="h-24 w-full" />
         </div>
 
-        <Skeleton className="h-16 w-full" />
+        <div className="space-y-4 rounded-lg border p-4">
+          <Skeleton className="h-10 w-full" />
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-between">
+            <Skeleton className="h-9 w-72" />
+            <Skeleton className="h-9 w-full sm:w-48" />
+          </div>
+        </div>
 
         <div className="space-y-3">
           <Skeleton className="h-7 w-36" />

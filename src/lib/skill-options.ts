@@ -42,6 +42,20 @@ export const SKILL_NAME_MAX_LENGTH = 60;
 export const SKILL_DESCRIPTION_MAX_LENGTH = 300;
 export const USER_SKILL_NOTES_MAX_LENGTH = 300;
 export const MAX_USER_SKILLS = 50;
+export const SEARCH_QUERY_MAX_LENGTH = 60;
+
+// Kontrol/görünmez karakterler ve LIKE joker karakterleri (% _ \) aramaya girmez;
+// sunucu ve istemci aynı kuralı kullanır ki URL ile input senkron kalsın.
+export function sanitizeSearchQuery(value: string): string {
+  return value
+    .normalize("NFKC")
+    .replace(/[\p{Cc}\p{Cf}]/gu, " ")
+    .replace(/[%_\\]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, SEARCH_QUERY_MAX_LENGTH)
+    .trim();
+}
 
 const TURKISH_CHAR_MAP: Record<string, string> = {
   ç: "c",

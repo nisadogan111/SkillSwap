@@ -7,6 +7,7 @@ import {
   SKILL_NAME_MAX_LENGTH,
   SKILL_TYPES,
   USER_SKILL_NOTES_MAX_LENGTH,
+  sanitizeSearchQuery,
   slugifySkillName,
 } from "@/lib/skill-options";
 
@@ -70,9 +71,15 @@ export const updateSkillSchema = createSkillSchema
     message: "Güncellenecek en az bir alan gönderilmelidir.",
   });
 
+// Çok uzun arama metni hata yerine kırpılır; böylece diğer filtreler sıfırlanmaz.
+const searchQuerySchema = z
+  .string()
+  .transform((value) => sanitizeSearchQuery(value) || undefined)
+  .optional();
+
 export const skillQuerySchema = z.object({
   category: categorySchema.optional(),
-  q: z.string().trim().max(SKILL_NAME_MAX_LENGTH).optional(),
+  q: searchQuerySchema,
 });
 
 export const USER_SKILLS_DEFAULT_LIMIT = 12;
@@ -88,6 +95,7 @@ export const userSkillQuerySchema = z.object({
     .default(USER_SKILLS_DEFAULT_LIMIT),
   type: skillTypeSchema.optional(),
   category: categorySchema.optional(),
+  q: searchQuerySchema,
 });
 
 export type UserSkillQuery = z.infer<typeof userSkillQuerySchema>;

@@ -5,10 +5,12 @@ import { Card, CardContent } from "@/components/ui/card";
 
 type SkillsEmptyStateProps = {
   isFiltered?: boolean;
+  query?: string;
 };
 
 export function SkillsEmptyState({
   isFiltered = false,
+  query,
 }: SkillsEmptyStateProps) {
   if (isFiltered) {
     return (
@@ -32,16 +34,20 @@ export function SkillsEmptyState({
             </svg>
           </div>
           <div className="max-w-md space-y-1">
-            <h2 className="text-lg font-semibold tracking-tight">
-              Bu filtreye uygun beceri bulunamadı
+            <h2 className="break-words text-lg font-semibold tracking-tight">
+              {query
+                ? `“${query}” için sonuç bulunamadı`
+                : "Bu filtreye uygun beceri bulunamadı"}
             </h2>
             <p className="text-sm text-muted-foreground">
-              Farklı bir kategori veya beceri türü seçebilir ya da tüm
-              becerilerini görüntüleyebilirsin.
+              Farklı bir kelime deneyebilir, kategori veya beceri türünü
+              değiştirebilir ya da tüm becerilerini görüntüleyebilirsin.
             </p>
           </div>
           <Button asChild variant="outline">
-            <Link href="/skills">Filtreleri temizle</Link>
+            <Link href="/skills" scroll={false}>
+              Filtreleri temizle
+            </Link>
           </Button>
         </CardContent>
       </Card>

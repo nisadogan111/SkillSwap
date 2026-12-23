@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { SkillTypeBadge } from "@/components/skills/skill-type-badge";
 import { SkillsEmptyState } from "@/components/skills/skills-empty-state";
+import { SkillsFilterPanel } from "@/components/skills/skills-filter-panel";
+import { SkillsPagination } from "@/components/skills/skills-pagination";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -15,7 +15,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { NativeSelect } from "@/components/ui/native-select";
 import {
   SKILL_CATEGORIES,
   SKILL_LEVEL_LABELS,
@@ -24,6 +23,8 @@ import {
   type SkillLevelValue,
   type SkillTypeValue,
 } from "@/lib/skill-options";
+import { buildSkillsHref, type SkillsListParams } from "@/lib/skills-url";
+import { cn } from "@/lib/utils";
 
 export type ListedUserSkill = {
   id: string;
@@ -54,21 +55,9 @@ type SkillsDirectoryProps = {
   filters: {
     type?: SkillTypeValue;
     category?: SkillCategory;
+    q?: string;
   };
 };
-
-function buildSkillsHref(params: {
-  page?: number;
-  type?: SkillTypeValue;
-  category?: SkillCategory;
-}) {
-  const query = new URLSearchParams();
-  if (params.type) query.set("type", params.type);
-  if (params.category) query.set("category", params.category);
-  if (params.page && params.page > 1) query.set("page", String(params.page));
-  const qs = query.toString();
-  return qs ? `/skills?${qs}` : "/skills";
-}
 
 function groupByCategory(items: ListedUserSkill[]) {
   const map = new Map<string, ListedUserSkill[]>();
@@ -102,25 +91,32 @@ export function SkillsDirectory({
   const router = useRouter();
   const [isPending, startTransition] = React.useTransition();
 
+  // Filtre değişince sayfa 1'e dönülür; aramada geçmiş şişmesin diye replace kullanılır.
+  const navigate = React.useCallback(
+    (next: Omit<SkillsListParams, "page">, options?: { replace?: boolean }) => {
+      const href = buildSkillsHref({ ...next, page: 1 });
+      startTransition(() => {
+        if (options?.replace) {
+          router.replace(href, { scroll: false });
+        } else {
+          router.push(href, { scroll: false });
+        }
+      });
+    },
+    [router]
+  );
+
   if (summary.totalAll === 0) {
     return <SkillsEmptyState />;
   }
 
   const grouped = groupByCategory(items);
-  const hasActiveFilter = Boolean(filters.type || filters.category);
-
-  const navigate = (next: {
-    page?: number;
-    type?: SkillTypeValue;
-    category?: SkillCategory;
-  }) => {
-    startTransition(() => {
-      router.push(buildSkillsHref(next));
-    });
-  };
+  const hasActiveFilter = Boolean(
+    filters.type || filters.category || filters.q
+  );
 
   return (
-    <div className="flex flex-col gap-6" aria-busy={isPending}>
+    <div className="flex flex-col gap-6">
       {/* Özet kartları */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Card>
@@ -143,176 +139,96 @@ export function SkillsDirectory({
         </Card>
       </div>
 
-      {/* Filtre çubuğu */}
-      <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div
-          className="flex flex-wrap items-center gap-2"
-          role="group"
-          aria-label="Beceri türü filtresi"
-        >
-          <Button
-            type="button"
-            size="sm"
-            variant={!filters.type ? "default" : "outline"}
-            disabled={isPending}
-            onClick={() =>
-              navigate({ category: filters.category, type: undefined, page: 1 })
-            }
-          >
-            Tümü ({summary.totalAll})
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={filters.type === "TEACH" ? "default" : "outline"}
-            disabled={isPending}
-            onClick={() =>
-              navigate({ category: filters.category, type: "TEACH", page: 1 })
-            }
-          >
-            {SKILL_TYPE_LABELS.TEACH} ({summary.teachCount})
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={filters.type === "LEARN" ? "default" : "outline"}
-            disabled={isPending}
-            onClick={() =>
-              navigate({ category: filters.category, type: "LEARN", page: 1 })
-            }
-          >
-            {SKILL_TYPE_LABELS.LEARN} ({summary.learnCount})
-          </Button>
-        </div>
+      <SkillsFilterPanel
+        filters={filters}
+        summary={summary}
+        isPending={isPending}
+        onChange={navigate}
+      />
 
-        <div className="flex items-center gap-2">
-          <NativeSelect
-            aria-label="Kategoriye göre filtrele"
-            className="h-9 w-full sm:w-48"
-            value={filters.category ?? ""}
-            disabled={isPending}
-            onChange={(event) => {
-              const value = event.target.value as SkillCategory | "";
-              navigate({
-                type: filters.type,
-                category: value || undefined,
-                page: 1,
-              });
-            }}
-          >
-            <option value="">Tüm kategoriler</option>
-            {SKILL_CATEGORIES.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </NativeSelect>
-        </div>
-      </div>
+      <div
+        aria-busy={isPending}
+        className={cn(
+          "flex flex-col gap-6 transition-opacity",
+          isPending && "opacity-60"
+        )}
+      >
+        <p aria-live="polite" className="text-sm text-muted-foreground">
+          {filters.q ? (
+            <>
+              <span className="font-medium text-foreground">
+                &ldquo;{filters.q}&rdquo;
+              </span>{" "}
+              için {pagination.total} sonuç bulundu
+            </>
+          ) : hasActiveFilter ? (
+            <>{pagination.total} sonuç bulundu</>
+          ) : null}
+        </p>
 
-      {/* Kategoriye göre gruplanmış beceri grid'i */}
-      {grouped.length === 0 ? (
-        <SkillsEmptyState isFiltered={hasActiveFilter} />
-      ) : (
-        <div className="flex flex-col gap-8">
-          {grouped.map(([category, categoryItems]) => (
-            <section
-              key={category}
-              aria-labelledby={`category-${category}`}
-              className="space-y-3"
-            >
-              <div className="flex items-center justify-between border-b pb-2">
-                <h2
-                  id={`category-${category}`}
-                  className="text-lg font-semibold tracking-tight"
-                >
-                  {category}
-                </h2>
-                <Badge variant="outline">{categoryItems.length} beceri</Badge>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {categoryItems.map((item) => (
-                  <Card
-                    key={item.id}
-                    className="flex flex-col justify-between transition-shadow hover:shadow-md"
+        {/* Kategoriye göre gruplanmış beceri grid'i */}
+        {grouped.length === 0 ? (
+          <SkillsEmptyState isFiltered={hasActiveFilter} query={filters.q} />
+        ) : (
+          <div className="flex flex-col gap-8">
+            {grouped.map(([category, categoryItems]) => (
+              <section
+                key={category}
+                aria-labelledby={`category-${category}`}
+                className="space-y-3"
+              >
+                <div className="flex items-center justify-between border-b pb-2">
+                  <h2
+                    id={`category-${category}`}
+                    className="text-lg font-semibold tracking-tight"
                   >
-                    <CardHeader className="space-y-2 pb-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <CardTitle className="text-base leading-snug">
-                          {item.skill.name}
-                        </CardTitle>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        <SkillTypeBadge type={item.type} />
-                        <Badge variant="secondary">
-                          {SKILL_LEVEL_LABELS[item.level]}
-                        </Badge>
-                      </div>
-                    </CardHeader>
-                    {(item.notes || item.skill.description) ? (
-                      <CardContent className="pt-0">
-                        <p className="line-clamp-3 text-sm text-muted-foreground">
-                          {item.notes ?? item.skill.description}
-                        </p>
-                      </CardContent>
-                    ) : null}
-                  </Card>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      )}
+                    {category}
+                  </h2>
+                  <Badge variant="outline">{categoryItems.length} beceri</Badge>
+                </div>
 
-      {/* Sayfalama */}
-      {pagination.totalPages > 1 ? (
-        <nav
-          aria-label="Beceri listesi sayfalama"
-          className="flex flex-col items-center justify-between gap-3 border-t pt-4 sm:flex-row"
-        >
-          <p className="text-sm text-muted-foreground">
-            Toplam {pagination.total} sonuç · Sayfa {pagination.page} /{" "}
-            {pagination.totalPages}
-          </p>
-          <div className="flex items-center gap-2">
-            {pagination.page > 1 ? (
-              <Button asChild variant="outline" size="sm">
-                <Link
-                  href={buildSkillsHref({
-                    type: filters.type,
-                    category: filters.category,
-                    page: pagination.page - 1,
-                  })}
-                >
-                  Önceki
-                </Link>
-              </Button>
-            ) : (
-              <Button variant="outline" size="sm" disabled>
-                Önceki
-              </Button>
-            )}
-            {pagination.page < pagination.totalPages ? (
-              <Button asChild variant="outline" size="sm">
-                <Link
-                  href={buildSkillsHref({
-                    type: filters.type,
-                    category: filters.category,
-                    page: pagination.page + 1,
-                  })}
-                >
-                  Sonraki
-                </Link>
-              </Button>
-            ) : (
-              <Button variant="outline" size="sm" disabled>
-                Sonraki
-              </Button>
-            )}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {categoryItems.map((item) => (
+                    <Card
+                      key={item.id}
+                      className="flex flex-col justify-between transition-shadow hover:shadow-md"
+                    >
+                      <CardHeader className="space-y-2 pb-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <CardTitle className="text-base leading-snug">
+                            {item.skill.name}
+                          </CardTitle>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          <SkillTypeBadge type={item.type} />
+                          <Badge variant="secondary">
+                            {SKILL_LEVEL_LABELS[item.level]}
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      {(item.notes || item.skill.description) ? (
+                        <CardContent className="pt-0">
+                          <p className="line-clamp-3 text-sm text-muted-foreground">
+                            {item.notes ?? item.skill.description}
+                          </p>
+                        </CardContent>
+                      ) : null}
+                    </Card>
+                  ))}
+                </div>
+              </section>
+            ))}
           </div>
-        </nav>
-      ) : null}
+        )}
+
+        <SkillsPagination
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+          total={pagination.total}
+          limit={pagination.limit}
+          filters={filters}
+        />
+      </div>
     </div>
   );
 }

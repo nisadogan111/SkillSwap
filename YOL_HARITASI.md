@@ -22,7 +22,7 @@
 - [x] Faz 6: Profil Sayfası -> faz-6.md
 - [x] Faz 7: Beceri Ekleme -> faz-7.md
 - [x] Faz 8: Beceri Listeleme -> faz-8.md
-- [ ] Faz 9: Beceri Arama ve Filtre -> faz-9.md
+- [x] Faz 9: Beceri Arama ve Filtre -> faz-9.md
 - [ ] Faz 10: Beceri Detay Sayfası -> faz-10.md
 - [ ] Faz 11: Eşleşme Algoritması -> faz-11.md
 - [ ] Faz 12: Eşleşme Kabul/Red -> faz-12.md
