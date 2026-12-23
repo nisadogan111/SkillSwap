@@ -31,11 +31,16 @@ export default async function DashboardPage() {
         <Link href="/" className="text-lg font-semibold tracking-tight">
           SkillSwap
         </Link>
-        <form action={logoutUser}>
-          <Button type="submit" variant="outline" size="sm">
-            Çıkış yap
+        <div className="flex items-center gap-2">
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/profile">Profilim</Link>
           </Button>
-        </form>
+          <form action={logoutUser}>
+            <Button type="submit" variant="outline" size="sm">
+              Çıkış yap
+            </Button>
+          </form>
+        </div>
       </header>
 
       <main className="flex flex-1 flex-col gap-6 py-10">

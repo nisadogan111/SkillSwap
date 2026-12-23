@@ -15,8 +15,27 @@ export class RateLimitedError extends CredentialsSignin {
   code = "rate_limited";
 }
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   ...authConfig,
+  callbacks: {
+    ...authConfig.callbacks,
+    async jwt(params) {
+      const token = authConfig.callbacks.jwt(params);
+      // Oturum güncellemesinde istemcinin gönderdiği veriye güvenilmez;
+      // ad ve avatar her zaman veritabanından yeniden okunur.
+      if (params.trigger === "update" && token.id) {
+        const user = await prisma.user.findUnique({
+          where: { id: token.id },
+          select: { name: true, avatarUrl: true },
+        });
+        if (user) {
+          token.name = user.name;
+          token.picture = user.avatarUrl;
+        }
+      }
+      return token;
+    },
+  },
   providers: [
     Credentials({
       credentials: {

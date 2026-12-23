@@ -58,3 +58,7 @@ export const AUTH_RATE_LIMITS = {
   login: { limit: 5, windowMs: 15 * 60 * 1000 },
   register: { limit: 5, windowMs: 60 * 60 * 1000 },
 } as const;
+
+export const PROFILE_RATE_LIMITS = {
+  update: { limit: 20, windowMs: 10 * 60 * 1000 },
+} as const;
