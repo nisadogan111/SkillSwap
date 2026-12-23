@@ -1,0 +1,41 @@
+﻿# SkillSwap — Yol Haritası
+
+## Teknolojiler ve Sürümler
+- Next.js 14.2.x (App Router)
+- TypeScript 5.4.x
+- TailwindCSS 3.4.x
+- shadcn/ui (latest)
+- Prisma 5.14.x
+- PostgreSQL 16.x
+- NextAuth.js v5
+- Zod 3.23.x
+- bcryptjs 2.4.x
+- Vitest 1.6.x + Playwright 1.44.x
+- Deploy: Vercel + Neon/Supabase
+
+## Fazlar
+- [ ] Faz 1: Proje Kurulumu -> faz-1.md
+- [ ] Faz 2: Veritabanı Bağlantısı -> faz-2.md
+- [ ] Faz 3: Veritabanı Şeması -> faz-3.md
+- [ ] Faz 4: Kimlik Doğrulama Kurulumu -> faz-4.md
+- [ ] Faz 5: Kayıt ve Giriş Sayfaları -> faz-5.md
+- [ ] Faz 6: Profil Sayfası -> faz-6.md
+- [ ] Faz 7: Beceri Ekleme -> faz-7.md
+- [ ] Faz 8: Beceri Listeleme -> faz-8.md
+- [ ] Faz 9: Beceri Arama ve Filtre -> faz-9.md
+- [ ] Faz 10: Beceri Detay Sayfası -> faz-10.md
+- [ ] Faz 11: Eşleşme Algoritması -> faz-11.md
+- [ ] Faz 12: Eşleşme Kabul/Red -> faz-12.md
+- [ ] Faz 13: Mesajlaşma Altyapısı -> faz-13.md
+- [ ] Faz 14: Sohbet Arayüzü -> faz-14.md
+- [ ] Faz 15: Test ve Güvenlik -> faz-15.md
+- [ ] Faz 16: Deploy ve Canlıya Alma -> faz-16.md
+
+## 4 Temel İlke
+1. Güvenlik
+2. Performans ve Hız
+3. Kullanıcı Deneyimi (UX)
+4. Front-End Tasarım Kalitesi
+
+## GitHub
+https://github.com/nisadogan111/SkillSwap
