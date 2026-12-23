@@ -1,0 +1,181 @@
+import { PrismaClient, SkillType, SkillLevel, MatchStatus } from "@prisma/client";
+import { randomBytes, scryptSync } from "node:crypto";
+
+const prisma = new PrismaClient();
+
+function hashPassword(plainText) {
+  const salt = randomBytes(16).toString("hex");
+  const derivedKey = scryptSync(plainText, salt, 64).toString("hex");
+  return `${salt}:${derivedKey}`;
+}
+
+async function main() {
+  console.log("SkillSwap seed verileri yükleniyor...");
+
+  const skillsData = [
+    {
+      name: "Python",
+      slug: "python",
+      category: "Yazılım",
+      description: "Temel Python, veri analizi ve backend geliştirme.",
+    },
+    {
+      name: "İngilizce Konuşma",
+      slug: "ingilizce-konusma",
+      category: "Yabancı Dil",
+      description: "Günlük konuşma pratiği ve telaffuz geliştirme.",
+    },
+    {
+      name: "UI/UX Tasarım",
+      slug: "ui-ux-tasarim",
+      category: "Tasarım",
+      description: "Figma ile arayüz tasarımı ve kullanıcı deneyimi temelleri.",
+    },
+    {
+      name: "Gitar",
+      slug: "gitar",
+      category: "Müzik",
+      description: "Akustik ve klasik gitar başlangıç-orta seviye dersleri.",
+    },
+    {
+      name: "TypeScript",
+      slug: "typescript",
+      category: "Yazılım",
+      description: "Tip güvenli modern JavaScript ve web uygulamaları.",
+    },
+  ];
+
+  const skills = {};
+  for (const s of skillsData) {
+    skills[s.slug] = await prisma.skill.upsert({
+      where: { slug: s.slug },
+      update: { name: s.name, category: s.category, description: s.description },
+      create: s,
+    });
+  }
+
+  const ayse = await prisma.user.upsert({
+    where: { email: "ayse@skillswap.dev" },
+    update: { name: "Ayşe Yılmaz" },
+    create: {
+      email: "ayse@skillswap.dev",
+      passwordHash: hashPassword("SkillSwap123!"),
+      name: "Ayşe Yılmaz",
+      bio: "Bilgisayar mühendisliği öğrencisiyim. Python öğretip İngilizce pratiği yapmak istiyorum.",
+      location: "İstanbul",
+    },
+  });
+
+  const mert = await prisma.user.upsert({
+    where: { email: "mert@skillswap.dev" },
+    update: { name: "Mert Demir" },
+    create: {
+      email: "mert@skillswap.dev",
+      passwordHash: hashPassword("SkillSwap123!"),
+      name: "Mert Demir",
+      bio: "İngilizce öğretmeniyim, boş zamanlarımda yazılım ve tasarım öğreniyorum.",
+      location: "Ankara",
+    },
+  });
+
+  const zeynep = await prisma.user.upsert({
+    where: { email: "zeynep@skillswap.dev" },
+    update: { name: "Zeynep Kaya" },
+    create: {
+      email: "zeynep@skillswap.dev",
+      passwordHash: hashPassword("SkillSwap123!"),
+      name: "Zeynep Kaya",
+      bio: "Ürün tasarımcısıyım. Figma öğretebilir, akustik gitar öğrenebilirim.",
+      location: "İzmir",
+    },
+  });
+
+  const userSkillsData = [
+    { userId: ayse.id, skillId: skills["python"].id, type: SkillType.TEACH, level: SkillLevel.ADVANCED },
+    { userId: ayse.id, skillId: skills["ingilizce-konusma"].id, type: SkillType.LEARN, level: SkillLevel.INTERMEDIATE },
+    { userId: mert.id, skillId: skills["ingilizce-konusma"].id, type: SkillType.TEACH, level: SkillLevel.EXPERT },
+    { userId: mert.id, skillId: skills["python"].id, type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { userId: zeynep.id, skillId: skills["ui-ux-tasarim"].id, type: SkillType.TEACH, level: SkillLevel.ADVANCED },
+    { userId: zeynep.id, skillId: skills["gitar"].id, type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+  ];
+
+  for (const us of userSkillsData) {
+    await prisma.userSkill.upsert({
+      where: {
+        userId_skillId_type: {
+          userId: us.userId,
+          skillId: us.skillId,
+          type: us.type,
+        },
+      },
+      update: { level: us.level },
+      create: us,
+    });
+  }
+
+  const match = await prisma.match.upsert({
+    where: {
+      requesterId_receiverId: {
+        requesterId: ayse.id,
+        receiverId: mert.id,
+      },
+    },
+    update: { status: MatchStatus.ACCEPTED },
+    create: {
+      requesterId: ayse.id,
+      receiverId: mert.id,
+      status: MatchStatus.ACCEPTED,
+      note: "Merhaba Mert, Python karşılığında İngilizce konuşma pratiği yapabilir miyiz?",
+    },
+  });
+
+  const conversation = await prisma.conversation.upsert({
+    where: {
+      userAId_userBId: {
+        userAId: ayse.id,
+        userBId: mert.id,
+      },
+    },
+    update: { matchId: match.id },
+    create: {
+      matchId: match.id,
+      userAId: ayse.id,
+      userBId: mert.id,
+      lastMessageAt: new Date(),
+    },
+  });
+
+  const existingMessageCount = await prisma.message.count({
+    where: { conversationId: conversation.id },
+  });
+
+  if (existingMessageCount === 0) {
+    await prisma.message.createMany({
+      data: [
+        {
+          conversationId: conversation.id,
+          senderId: ayse.id,
+          content: "Merhaba Mert! Eşleşmemiz harika oldu, bu hafta sonu başlayalım mı?",
+          isRead: true,
+        },
+        {
+          conversationId: conversation.id,
+          senderId: mert.id,
+          content: "Selam Ayşe, kesinlikle! Cumartesi öğleden sonra bana çok uygun.",
+          isRead: false,
+        },
+      ],
+    });
+  }
+
+  console.log("Seed verileri başarıyla yüklendi.");
+}
+
+main()
+  .catch((error) => {
+    console.error("Seed hatası:", error);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

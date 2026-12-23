@@ -1,5 +1,5 @@
-// Prisma şema dosyası — Faz 2: Veritabanı Bağlantısı
-// Modeller Faz 3'te eklenecektir.
+// Prisma şema dosyası — Faz 3: Veritabanı Şeması
+// İlkeler: Güvenlik (passwordHash), Performans (indeksler), Tasarım (net ER)
 
 generator client {
   provider = "prisma-client-js"
@@ -8,4 +8,128 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum SkillType {
+  TEACH
+  LEARN
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+enum MatchStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  bio          String?
+  avatarUrl    String?
+  location     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  userSkills           UserSkill[]
+  sentMatches          Match[]        @relation("MatchRequester")
+  receivedMatches      Match[]        @relation("MatchReceiver")
+  conversationsAsUserA Conversation[] @relation("ConversationUserA")
+  conversationsAsUserB Conversation[] @relation("ConversationUserB")
+  sentMessages         Message[]      @relation("MessageSender")
+
+  @@index([createdAt])
+}
+
+model Skill {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  category    String
+  description String?
+  createdAt   DateTime @default(now())
+
+  userSkills UserSkill[]
+
+  @@index([category])
+  @@index([name])
+}
+
+model UserSkill {
+  id        String     @id @default(cuid())
+  userId    String
+  skillId   String
+  type      SkillType
+  level     SkillLevel @default(INTERMEDIATE)
+  notes     String?
+  createdAt DateTime   @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, skillId, type])
+  @@index([userId])
+  @@index([skillId, type])
+}
+
+model Match {
+  id          String      @id @default(cuid())
+  requesterId String
+  receiverId  String
+  status      MatchStatus @default(PENDING)
+  note        String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  requester    User          @relation("MatchRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  receiver     User          @relation("MatchReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  conversation Conversation?
+
+  @@unique([requesterId, receiverId])
+  @@index([requesterId, status])
+  @@index([receiverId, status])
+}
+
+model Conversation {
+  id            String    @id @default(cuid())
+  matchId       String?   @unique
+  userAId       String
+  userBId       String
+  lastMessageAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  match    Match?    @relation(fields: [matchId], references: [id], onDelete: SetNull)
+  userA    User      @relation("ConversationUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB    User      @relation("ConversationUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@unique([userAId, userBId])
+  @@index([userAId, lastMessageAt])
+  @@index([userBId, lastMessageAt])
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String
+  senderId       String
+  content        String
+  isRead         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+  @@index([conversationId, isRead])
 }
