@@ -1,16 +1,14 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
-import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  MatchSuggestions,
+  MatchSuggestionsSkeleton,
+} from "@/components/matches/match-suggestions";
+import { Button } from "@/components/ui/button";
 import { logoutUser } from "@/lib/actions/auth";
 
 export const metadata: Metadata = {
@@ -21,7 +19,7 @@ export const metadata: Metadata = {
 export default async function DashboardPage() {
   const session = await auth();
 
-  if (!session?.user) {
+  if (!session?.user?.id) {
     redirect("/login");
   }
 
@@ -59,21 +57,23 @@ export default async function DashboardPage() {
           </h1>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Oturum açık</CardTitle>
-            <CardDescription>
-              Başarıyla giriş yaptın. Profil, beceri ekleme ve eşleşme
-              özellikleri sonraki fazlarda buraya eklenecek.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm text-muted-foreground">
-            <p>
-              <span className="font-medium text-foreground">E-posta:</span>{" "}
-              {session.user.email}
+        <section className="space-y-4" aria-labelledby="suggestions-heading">
+          <div className="space-y-1">
+            <h2
+              id="suggestions-heading"
+              className="text-xl font-semibold tracking-tight"
+            >
+              Sana önerilen eşleşmeler
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Senin öğrenmek istediğini bilen ve senin bildiğini öğrenmek
+              isteyen kişiler.
             </p>
-          </CardContent>
-        </Card>
+          </div>
+          <Suspense fallback={<MatchSuggestionsSkeleton />}>
+            <MatchSuggestions userId={session.user.id} />
+          </Suspense>
+        </section>
       </main>
     </div>
   );

@@ -8,6 +8,10 @@ import {
   readJsonBody,
   validationErrorResponse,
 } from "@/lib/api";
+import {
+  getMutualSkillsBetween,
+  invalidateMatchSuggestions,
+} from "@/lib/match-algorithm";
 import { matchSummarySelect } from "@/lib/matches";
 import { prisma } from "@/lib/prisma";
 import { MATCH_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
@@ -81,23 +85,42 @@ export async function POST(request: Request) {
       );
     }
 
+    // Eşleşme nedeni istek anında hesaplanır ve kayda bağlanır; Faz 10'daki tek taraflı
+    // istekler de kabul edilir, sadece score 0 olur.
+    const mutual = await getMutualSkillsBetween(requesterId, receiverId);
+
     // Aynı yönde daha önce REJECTED/CANCELLED olmuş bir kayıt varsa yeniden PENDING yap.
     const sameDirection = existingMatches.find(
       (m) => m.requesterId === requesterId
     );
 
-    const match = sameDirection
-      ? await prisma.match.update({
-          where: { id: sameDirection.id },
-          data: { status: "PENDING", note },
-          select: matchSummarySelect,
-        })
-      : await prisma.match.create({
-          data: { requesterId, receiverId, note },
-          select: matchSummarySelect,
-        });
+    const match = await prisma.$transaction(async (tx) => {
+      const saved = sameDirection
+        ? await tx.match.update({
+            where: { id: sameDirection.id },
+            data: { status: "PENDING", note, score: mutual.score },
+            select: matchSummarySelect,
+          })
+        : await tx.match.create({
+            data: { requesterId, receiverId, note, score: mutual.score },
+            select: matchSummarySelect,
+          });
 
-    return NextResponse.json({ match }, { status: 201 });
+      await tx.matchSkill.deleteMany({ where: { matchId: saved.id } });
+      if (mutual.skills.length > 0) {
+        await tx.matchSkill.createMany({
+          data: mutual.skills.map((skill) => ({ ...skill, matchId: saved.id })),
+        });
+      }
+      return saved;
+    });
+
+    invalidateMatchSuggestions(requesterId, receiverId);
+
+    return NextResponse.json(
+      { match: { ...match, isMutual: mutual.isMutual } },
+      { status: 201 }
+    );
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&

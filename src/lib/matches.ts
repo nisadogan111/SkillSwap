@@ -8,8 +8,46 @@ export const matchSummarySelect = {
   receiverId: true,
   status: true,
   note: true,
+  score: true,
   createdAt: true,
 } satisfies Prisma.MatchSelect;
+
+const matchUserSelect = {
+  id: true,
+  name: true,
+  avatarUrl: true,
+} satisfies Prisma.UserSelect;
+
+export const matchDetailSelect = {
+  ...matchSummarySelect,
+  updatedAt: true,
+  requester: { select: matchUserSelect },
+  receiver: { select: matchUserSelect },
+  matchSkills: {
+    select: {
+      taughtBy: true,
+      skill: { select: { id: true, name: true, category: true } },
+    },
+  },
+} satisfies Prisma.MatchSelect;
+
+export type MatchDetailDto = Prisma.MatchGetPayload<{
+  select: typeof matchDetailSelect;
+}>;
+
+// Katılımcı koşulu sorgunun içindedir: üçüncü kişiler için kayıt hiç dönmez (404, varlık sızmaz).
+export async function getMatchForParticipant(
+  matchId: string,
+  userId: string
+): Promise<MatchDetailDto | null> {
+  return prisma.match.findFirst({
+    where: {
+      id: matchId,
+      OR: [{ requesterId: userId }, { receiverId: userId }],
+    },
+    select: matchDetailSelect,
+  });
+}
 
 export type MatchSummaryDto = Prisma.MatchGetPayload<{
   select: typeof matchSummarySelect;

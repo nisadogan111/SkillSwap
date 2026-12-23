@@ -72,4 +72,5 @@ export const SKILL_RATE_LIMITS = {
 
 export const MATCH_RATE_LIMITS = {
   create: { limit: 20, windowMs: 10 * 60 * 1000 },
+  read: { limit: 120, windowMs: 10 * 60 * 1000 },
 } as const;

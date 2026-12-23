@@ -8,6 +8,7 @@ import {
   readJsonBody,
   validationErrorResponse,
 } from "@/lib/api";
+import { invalidateMatchSuggestions } from "@/lib/match-algorithm";
 import { prisma } from "@/lib/prisma";
 import { SKILL_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
 import { isValidId, userSkillSelect } from "@/lib/skills";
@@ -59,6 +60,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       data: parsed.data,
       select: userSkillSelect,
     });
+    invalidateMatchSuggestions(authResult.userId);
     return NextResponse.json({ userSkill });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -85,6 +87,7 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
     await prisma.userSkill.delete({
       where: { id: params.id, userId: authResult.userId },
     });
+    invalidateMatchSuggestions(authResult.userId);
     return new NextResponse(null, { status: 204 });
   } catch (error) {
     if (

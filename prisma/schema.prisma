@@ -31,6 +31,12 @@ enum MatchStatus {
   CANCELLED
 }
 
+// Faz 11: Takasta beceriyi hangi tarafın öğreteceği.
+enum MatchSide {
+  REQUESTER
+  RECEIVER
+}
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -63,8 +69,9 @@ model Skill {
   createdById String?
   createdAt   DateTime @default(now())
 
-  createdBy  User?       @relation("SkillCreator", fields: [createdById], references: [id], onDelete: SetNull)
-  userSkills UserSkill[]
+  createdBy   User?        @relation("SkillCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  userSkills  UserSkill[]
+  matchSkills MatchSkill[]
 
   @@index([category, name])
   @@index([name])
@@ -97,16 +104,32 @@ model Match {
   receiverId  String
   status      MatchStatus @default(PENDING)
   note        String?
+  // Faz 11: İstek anındaki karşılıklı beceri sayısı (0 = tek taraflı istek).
+  score       Int         @default(0)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
   requester    User          @relation("MatchRequester", fields: [requesterId], references: [id], onDelete: Cascade)
   receiver     User          @relation("MatchReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
   conversation Conversation?
+  matchSkills  MatchSkill[]
 
   @@unique([requesterId, receiverId])
   @@index([requesterId, status])
   @@index([receiverId, status])
+}
+
+// Faz 11: "Neden eşleştiniz?" bilgisinin istek anındaki anlık görüntüsü.
+model MatchSkill {
+  matchId  String
+  skillId  String
+  taughtBy MatchSide
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([matchId, skillId, taughtBy])
+  @@index([skillId])
 }
 
 model Conversation {

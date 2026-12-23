@@ -1,4 +1,4 @@
-import { PrismaClient, SkillType, SkillLevel, MatchStatus } from "@prisma/client";
+import { PrismaClient, SkillType, SkillLevel, MatchStatus, MatchSide } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
@@ -89,7 +89,37 @@ async function main() {
     },
   });
 
+  // Faz 11: Karşılıklı eşleşme senaryoları (Can ↔ Zeynep, Elif ↔ Ayşe).
+  const can = await prisma.user.upsert({
+    where: { email: "can@skillswap.dev" },
+    update: { name: "Can Öztürk", passwordHash: hashPassword("SkillSwap123!") },
+    create: {
+      email: "can@skillswap.dev",
+      passwordHash: hashPassword("SkillSwap123!"),
+      name: "Can Öztürk",
+      bio: "10 yıldır gitar çalıyorum, arayüz tasarımı öğrenmek istiyorum.",
+      location: "Bursa",
+    },
+  });
+
+  const elif = await prisma.user.upsert({
+    where: { email: "elif@skillswap.dev" },
+    update: { name: "Elif Şahin", passwordHash: hashPassword("SkillSwap123!") },
+    create: {
+      email: "elif@skillswap.dev",
+      passwordHash: hashPassword("SkillSwap123!"),
+      name: "Elif Şahin",
+      bio: "Londra'da yaşadım, İngilizce konuşma pratiği yaptırabilirim. Python öğrenmek istiyorum.",
+      location: "İstanbul",
+    },
+  });
+
   const userSkillsData = [
+    { userId: can.id, skillId: skills["gitar"].id, type: SkillType.TEACH, level: SkillLevel.EXPERT },
+    { userId: can.id, skillId: skills["ui-ux-tasarim"].id, type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { userId: elif.id, skillId: skills["ingilizce-konusma"].id, type: SkillType.TEACH, level: SkillLevel.ADVANCED },
+    { userId: elif.id, skillId: skills["python"].id, type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { userId: elif.id, skillId: skills["typescript"].id, type: SkillType.LEARN, level: SkillLevel.BEGINNER },
     { userId: ayse.id, skillId: skills["python"].id, type: SkillType.TEACH, level: SkillLevel.ADVANCED },
     { userId: ayse.id, skillId: skills["ingilizce-konusma"].id, type: SkillType.LEARN, level: SkillLevel.INTERMEDIATE },
     { userId: mert.id, skillId: skills["ingilizce-konusma"].id, type: SkillType.TEACH, level: SkillLevel.EXPERT },
@@ -119,13 +149,22 @@ async function main() {
         receiverId: mert.id,
       },
     },
-    update: { status: MatchStatus.ACCEPTED },
+    update: { status: MatchStatus.ACCEPTED, score: 2 },
     create: {
       requesterId: ayse.id,
       receiverId: mert.id,
       status: MatchStatus.ACCEPTED,
+      score: 2,
       note: "Merhaba Mert, Python karşılığında İngilizce konuşma pratiği yapabilir miyiz?",
     },
+  });
+
+  await prisma.matchSkill.createMany({
+    data: [
+      { matchId: match.id, skillId: skills["python"].id, taughtBy: MatchSide.REQUESTER },
+      { matchId: match.id, skillId: skills["ingilizce-konusma"].id, taughtBy: MatchSide.RECEIVER },
+    ],
+    skipDuplicates: true,
   });
 
   const conversation = await prisma.conversation.upsert({

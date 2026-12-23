@@ -8,6 +8,7 @@ import {
   readJsonBody,
   validationErrorResponse,
 } from "@/lib/api";
+import { invalidateMatchSuggestions } from "@/lib/match-algorithm";
 import { prisma } from "@/lib/prisma";
 import { SKILL_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
 import { MAX_USER_SKILLS, SKILL_TYPE_LABELS } from "@/lib/skill-options";
@@ -84,6 +85,7 @@ export async function POST(request: Request) {
       data: { userId, skillId, type, level, notes: notes ?? null },
       select: userSkillSelect,
     });
+    invalidateMatchSuggestions(userId);
     return NextResponse.json({ userSkill }, { status: 201 });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
