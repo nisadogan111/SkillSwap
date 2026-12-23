@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 
+import { ToastProvider } from "@/components/ui/toast";
+
 import "./globals.css";
 
 const geistSans = localFont({
@@ -35,7 +37,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} min-h-screen bg-background font-sans text-foreground antialiased`}
       >
-        {children}
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );
