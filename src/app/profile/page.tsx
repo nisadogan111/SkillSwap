@@ -30,7 +30,7 @@ export default async function MyProfilePage() {
         </Link>
         <div className="flex items-center gap-2">
           <Button asChild variant="ghost" size="sm">
-            <Link href="/skills/new">Becerilerim</Link>
+            <Link href="/skills">Becerilerim</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
             <Link href="/dashboard">Panel</Link>

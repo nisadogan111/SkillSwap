@@ -75,6 +75,23 @@ export const skillQuerySchema = z.object({
   q: z.string().trim().max(SKILL_NAME_MAX_LENGTH).optional(),
 });
 
+export const USER_SKILLS_DEFAULT_LIMIT = 12;
+export const USER_SKILLS_MAX_LIMIT = 50;
+
+export const userSkillQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(USER_SKILLS_MAX_LIMIT)
+    .default(USER_SKILLS_DEFAULT_LIMIT),
+  type: skillTypeSchema.optional(),
+  category: categorySchema.optional(),
+});
+
+export type UserSkillQuery = z.infer<typeof userSkillQuerySchema>;
+
 export const createUserSkillSchema = z
   .object({
     skillId: idSchema,

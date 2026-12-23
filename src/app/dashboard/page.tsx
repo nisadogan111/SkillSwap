@@ -33,6 +33,9 @@ export default async function DashboardPage() {
         </Link>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button asChild variant="ghost" size="sm">
+            <Link href="/skills">Becerilerim</Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
             <Link href="/skills/new">Beceri ekle</Link>
           </Button>
           <Button asChild variant="ghost" size="sm">

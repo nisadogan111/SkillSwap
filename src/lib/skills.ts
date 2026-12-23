@@ -1,7 +1,12 @@
 import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
-import { MAX_USER_SKILLS } from "@/lib/skill-options";
+import {
+  MAX_USER_SKILLS,
+  type SkillCategory,
+  type SkillTypeValue,
+} from "@/lib/skill-options";
+import { USER_SKILLS_DEFAULT_LIMIT } from "@/lib/validations/skill";
 
 export const skillSelect = {
   id: true,
@@ -39,4 +44,70 @@ export function getUserSkills(userId: string) {
     orderBy: { createdAt: "desc" },
     take: MAX_USER_SKILLS,
   });
+}
+
+export type GetUserSkillsPageOptions = {
+  page?: number;
+  limit?: number;
+  type?: SkillTypeValue;
+  category?: SkillCategory;
+};
+
+// Yalnızca oturumdaki kullanıcının (userId) becerilerini sayfalı döndürür.
+export async function getUserSkillsPage(
+  userId: string,
+  options: GetUserSkillsPageOptions = {}
+) {
+  const limit = options.limit ?? USER_SKILLS_DEFAULT_LIMIT;
+  const requestedPage = options.page ?? 1;
+
+  const where: Prisma.UserSkillWhereInput = {
+    userId,
+    ...(options.type ? { type: options.type } : {}),
+    ...(options.category ? { skill: { category: options.category } } : {}),
+  };
+
+  const [total, typeCounts] = await Promise.all([
+    prisma.userSkill.count({ where }),
+    prisma.userSkill.groupBy({
+      by: ["type"],
+      where: { userId },
+      _count: { _all: true },
+    }),
+  ]);
+
+  const teachCount =
+    typeCounts.find((entry) => entry.type === "TEACH")?._count._all ?? 0;
+  const learnCount =
+    typeCounts.find((entry) => entry.type === "LEARN")?._count._all ?? 0;
+  const totalAll = teachCount + learnCount;
+
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const page = Math.min(Math.max(1, requestedPage), totalPages);
+
+  const items =
+    total === 0
+      ? []
+      : await prisma.userSkill.findMany({
+          where,
+          select: userSkillSelect,
+          orderBy: [{ skill: { category: "asc" } }, { createdAt: "desc" }],
+          skip: (page - 1) * limit,
+          take: limit,
+        });
+
+  return {
+    items,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages,
+    },
+    summary: {
+      totalAll,
+      teachCount,
+      learnCount,
+    },
+  };
 }

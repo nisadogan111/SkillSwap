@@ -1,5 +1,5 @@
 ﻿# Faz 8 — Beceri Listeleme
-- [ ] Kullanıcının becerilerini listeleme
-- [ ] Kategoriye göre gruplama
-- [ ] Boş durum ekranı
+- [x] Kullanıcının becerilerini listeleme
+- [x] Kategoriye göre gruplama
+- [x] Boş durum ekranı
 İlkeler: Güvenlik (veri sahipliği), Performans (sayfalama), UX (empty state), Tasarım (grid).

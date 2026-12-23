@@ -1,0 +1,97 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { auth } from "@/auth";
+import { SkillsDirectory } from "@/components/skills/skills-directory";
+import { Button } from "@/components/ui/button";
+import { getUserSkillsPage } from "@/lib/skills";
+import { userSkillQuerySchema } from "@/lib/validations/skill";
+
+export const metadata: Metadata = {
+  title: "Becerilerim",
+  description:
+    "Bildiğin ve öğrenmek istediğin becerileri kategorilere göre görüntüle.",
+};
+
+type SkillsPageProps = {
+  searchParams?: Record<string, string | string[] | undefined>;
+};
+
+function firstParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function SkillsPage({ searchParams }: SkillsPageProps) {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login?callbackUrl=/skills");
+
+  const parsed = userSkillQuerySchema.safeParse({
+    page: firstParam(searchParams?.page),
+    limit: firstParam(searchParams?.limit),
+    type: firstParam(searchParams?.type),
+    category: firstParam(searchParams?.category),
+  });
+
+  const query = parsed.success
+    ? parsed.data
+    : { page: 1, limit: 12, type: undefined, category: undefined };
+
+  const { items, pagination, summary } = await getUserSkillsPage(
+    session.user.id,
+    query
+  );
+
+  return (
+    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-8 px-4 py-6 sm:px-6">
+      <header className="flex items-center justify-between gap-4">
+        <Link href="/" className="text-lg font-semibold tracking-tight">
+          SkillSwap
+        </Link>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/profile">Profilim</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/dashboard">Panel</Link>
+          </Button>
+        </div>
+      </header>
+
+      <main className="flex flex-1 flex-col gap-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-semibold tracking-tight">
+              Becerilerim
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Eklediğin &ldquo;Biliyorum&rdquo; ve &ldquo;Öğrenmek istiyorum&rdquo;
+              becerilerini kategorilere göre incele.
+            </p>
+          </div>
+          <Button asChild>
+            <Link href="/skills/new">Beceri ekle / düzenle</Link>
+          </Button>
+        </div>
+
+        <SkillsDirectory
+          items={items.map(({ id, type, level, notes, skill }) => ({
+            id,
+            type,
+            level,
+            notes,
+            skill: {
+              id: skill.id,
+              name: skill.name,
+              category: skill.category,
+              description: skill.description,
+            },
+          }))}
+          pagination={pagination}
+          summary={summary}
+          filters={{ type: query.type, category: query.category }}
+        />
+      </main>
+    </div>
+  );
+}

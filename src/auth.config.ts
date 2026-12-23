@@ -6,7 +6,7 @@ import type { NextAuthConfig } from "next-auth";
 export const PROTECTED_ROUTES = [
   "/dashboard",
   "/profile",
-  "/skills/new",
+  "/skills",
   "/matches",
   "/messages",
 ];

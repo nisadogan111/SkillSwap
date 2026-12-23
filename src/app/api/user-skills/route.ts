@@ -11,18 +11,37 @@ import {
 import { prisma } from "@/lib/prisma";
 import { SKILL_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
 import { MAX_USER_SKILLS, SKILL_TYPE_LABELS } from "@/lib/skill-options";
-import { getUserSkills, userSkillSelect } from "@/lib/skills";
-import { createUserSkillSchema } from "@/lib/validations/skill";
+import { getUserSkillsPage, userSkillSelect } from "@/lib/skills";
+import {
+  createUserSkillSchema,
+  userSkillQuerySchema,
+} from "@/lib/validations/skill";
 
-export async function GET() {
+export async function GET(request: Request) {
   const session = await auth();
   if (!session?.user?.id) {
     return errorResponse(401, "Bu işlem için giriş yapmalısınız.");
   }
 
+  const { searchParams } = new URL(request.url);
+  const parsed = userSkillQuerySchema.safeParse({
+    page: searchParams.get("page") ?? undefined,
+    limit: searchParams.get("limit") ?? undefined,
+    type: searchParams.get("type") ?? undefined,
+    category: searchParams.get("category") ?? undefined,
+  });
+  if (!parsed.success) return validationErrorResponse(parsed.error);
+
   try {
-    const userSkills = await getUserSkills(session.user.id);
-    return NextResponse.json({ userSkills });
+    const { items, pagination, summary } = await getUserSkillsPage(
+      session.user.id,
+      parsed.data
+    );
+    return NextResponse.json({
+      userSkills: items,
+      pagination,
+      summary,
+    });
   } catch (error) {
     console.error("[GET /api/user-skills] Beceriler okunamadı:", error);
     return errorResponse(500, "Becerilerin yüklenemedi.");

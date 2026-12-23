@@ -27,6 +27,9 @@ export default async function NewSkillPage() {
         </Link>
         <div className="flex items-center gap-2">
           <Button asChild variant="ghost" size="sm">
+            <Link href="/skills">Becerilerim</Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
             <Link href="/profile">Profilim</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
