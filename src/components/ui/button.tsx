@@ -13,7 +13,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "btn-chrome bg-primary text-primary-foreground shadow-glow hover:-translate-y-0.5 hover:bg-primary/90",
+          "btn-chrome text-[#06060b] shadow-glow hover:-translate-y-0.5",
         secondary:
           "bg-secondary/90 text-secondary-foreground shadow-soft hover:bg-secondary",
         outline:

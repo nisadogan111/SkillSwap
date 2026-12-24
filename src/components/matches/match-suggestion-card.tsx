@@ -66,6 +66,13 @@ export function MatchSuggestionCard({ suggestion }: { suggestion: MatchSuggestio
             <p className="truncate text-xs text-muted-foreground">{user.location}</p>
           ) : null}
         </div>
+        <div className="hidden items-center sm:flex">
+          <div className="constellation-bridge" aria-hidden="true">
+            <span />
+            <i />
+            <span />
+          </div>
+        </div>
         <div className="flex shrink-0 flex-col items-center gap-1">
           <CompatibilityRing score={score} />
           <span className="text-[11px] text-muted-foreground">{score} ortak beceri</span>

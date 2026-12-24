@@ -7,7 +7,7 @@ import { signIn, signOut } from "@/auth";
 import { DEFAULT_LOGIN_REDIRECT } from "@/auth.config";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
-import { AUTH_RATE_LIMITS, getClientIp, rateLimit } from "@/lib/rate-limit";
+import { AUTH_RATE_LIMITS, consumeRateLimit, getClientIp } from "@/lib/rate-limit";
 import { safeRedirect } from "@/lib/safe-redirect";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
 
@@ -66,7 +66,7 @@ export async function registerUser(
   formData: FormData
 ): Promise<AuthActionState | undefined> {
   const ip = getClientIp(headers());
-  const limit = rateLimit(`register:${ip}`, AUTH_RATE_LIMITS.register);
+  const limit = await consumeRateLimit(`register:${ip}`, AUTH_RATE_LIMITS.register);
   if (!limit.success) {
     return {
       error: `Çok fazla kayıt denemesi. Lütfen ${Math.ceil(
@@ -87,19 +87,21 @@ export async function registerUser(
   }
 
   const { name, email, password } = parsed.data;
-  const emailTaken: AuthActionState = {
-    fieldErrors: { email: ["Bu e-posta adresi zaten kayıtlı."] },
+  // Kayıtlı e-posta ifşa edilmez; süre farkı oluşmasın diye hash yine hesaplanır.
+  const registerFailed: AuthActionState = {
+    error: "Kayıt tamamlanamadı. Bilgilerini kontrol edip tekrar dene.",
   };
 
   const existing = await prisma.user.findUnique({
     where: { email },
     select: { id: true },
   });
-  if (existing) return emailTaken;
+  const passwordHash = await hashPassword(password);
+  if (existing) return registerFailed;
 
   try {
     await prisma.user.create({
-      data: { name, email, passwordHash: await hashPassword(password) },
+      data: { name, email, passwordHash, role: "USER" },
       select: { id: true },
     });
   } catch (error) {
@@ -107,7 +109,7 @@ export async function registerUser(
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
-      return emailTaken;
+      return registerFailed;
     }
     console.error("[registerUser] Kullanıcı oluşturulamadı:", error);
     return { error: "Kayıt sırasında bir hata oluştu. Lütfen tekrar deneyin." };

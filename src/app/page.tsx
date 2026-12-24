@@ -15,6 +15,14 @@ import {
 } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AnimatedNumber } from "@/components/y2k/animated-number";
+import {
+  JellyfishMotif,
+  MoonMotif,
+  PuffyStar,
+  SaturnMotif,
+  ShellMotif,
+  SunMotif,
+} from "@/components/y2k/celestial-motifs";
 import { FloatingPills } from "@/components/y2k/floating-pills";
 import { HeroPreviewCard } from "@/components/y2k/hero-preview-card";
 import { InteractiveCard } from "@/components/y2k/interactive-card";
@@ -39,7 +47,7 @@ const CATEGORY_HINTS: Record<string, string> = {
   Diğer: "Günlük yaşam becerileri",
 };
 
-const HERO_PILLS = ["Python", "İngilizce", "Gitar", "Tasarım"];
+const HERO_PILLS = ["Python", "İngilizce", "Gitar", "Tasarım", "Fotoğrafçılık"];
 
 export default async function HomePage() {
   const session = await auth();
@@ -69,26 +77,31 @@ export default async function HomePage() {
         <SiteHeader isAuthenticated={Boolean(session?.user)} />
 
         <main className="flex flex-1 flex-col gap-16 py-10 sm:py-16">
-          <section className="hero-panel chrome-edge px-5 py-12 sm:px-10 sm:py-16">
+          <section className="hero-panel chrome-edge rhinestone-edge px-5 py-12 sm:px-10 sm:py-16">
             <div className="hero-grid pointer-events-none absolute inset-0 opacity-70" />
             <Sparkles />
             <FloatingPills />
+            <PuffyStar className="pointer-events-none absolute left-4 top-6 h-10 w-10 opacity-90 sm:h-14 sm:w-14" />
+            <SaturnMotif className="pointer-events-none absolute right-4 top-8 hidden h-16 w-24 opacity-90 lg:block" />
+            <SunMotif className="pointer-events-none absolute bottom-4 left-6 hidden h-12 w-12 opacity-80 md:block" />
+            <MoonMotif className="pointer-events-none absolute bottom-8 right-10 hidden h-12 w-12 opacity-90 md:block" />
             <div className="relative grid items-center gap-8 pt-4 lg:grid-cols-[1.15fr_0.85fr] lg:pt-8">
               <div className="max-w-2xl space-y-5">
-                <Badge variant="secondary">Beceri takas platformu</Badge>
-                <h1 className="font-display text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
-                  Bildiğin beceriyi paylaş, öğrenmek istediğini takas et.
+                <Badge variant="secondary" className="badge-sparkle">
+                  Cosmic beceri takası
+                </Badge>
+                <h1 className="chrome-title font-display text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
+                  Becerilerini Takas Et
                 </h1>
                 <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-                  SkillSwap, insanların birbirine para ödemeden beceri öğrettiği bir
-                  platformdur. Profilini oluştur, becerilerini ekle ve sana uygun
-                  kişilerle eşleş.
+                  Bildiğin beceriyi paylaş, öğrenmek istediğini takas et. SkillSwap,
+                  insanların birbirine para ödemeden beceri öğrettiği bir platformdur.
                 </p>
                 <div className="flex flex-wrap gap-2 lg:hidden">
                   {HERO_PILLS.map((pill) => (
                     <span
                       key={pill}
-                      className="rounded-full border border-white/45 bg-card/70 px-3 py-1 text-xs font-semibold shadow-glow backdrop-blur-md"
+                      className="rounded-full border border-white/30 bg-card/70 px-3 py-1 text-xs font-semibold shadow-glow backdrop-blur-md"
                     >
                       {pill}
                     </span>
@@ -122,40 +135,44 @@ export default async function HomePage() {
               Topluluk özeti
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <InteractiveCard>
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription>Üye</CardDescription>
-                  <CardTitle className="text-3xl">
-                    <AnimatedNumber value={communityStats.users} />
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-            </InteractiveCard>
-            <InteractiveCard>
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription>Beceri</CardDescription>
-                  <CardTitle className="text-3xl">
-                    <AnimatedNumber value={communityStats.skills} />
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-            </InteractiveCard>
-            <InteractiveCard>
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription>Tamamlanan takas</CardDescription>
-                  <CardTitle className="text-3xl">
-                    <AnimatedNumber value={communityStats.matches} />
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-            </InteractiveCard>
+              <InteractiveCard>
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardDescription>Üye</CardDescription>
+                    <CardTitle className="text-3xl">
+                      <AnimatedNumber value={communityStats.users} />
+                    </CardTitle>
+                  </CardHeader>
+                </Card>
+              </InteractiveCard>
+              <InteractiveCard>
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardDescription>Beceri</CardDescription>
+                    <CardTitle className="text-3xl">
+                      <AnimatedNumber value={communityStats.skills} />
+                    </CardTitle>
+                  </CardHeader>
+                </Card>
+              </InteractiveCard>
+              <InteractiveCard>
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardDescription>Tamamlanan takas</CardDescription>
+                    <CardTitle className="text-3xl">
+                      <AnimatedNumber value={communityStats.matches} />
+                    </CardTitle>
+                  </CardHeader>
+                </Card>
+              </InteractiveCard>
             </div>
           </section>
 
-          <HowItWorks />
+          <div className="relative">
+            <JellyfishMotif className="pointer-events-none absolute -left-3 top-10 hidden h-16 w-12 opacity-70 lg:block" />
+            <ShellMotif className="pointer-events-none absolute -right-2 top-12 hidden h-12 w-16 opacity-70 lg:block" />
+            <HowItWorks />
+          </div>
 
           <section aria-labelledby="kategoriler" className="space-y-5">
             <div className="space-y-1">

@@ -62,7 +62,7 @@ export function ConversationList({ initialPage }: { initialPage: ConversationsPa
 
   return (
     <div className="space-y-4">
-      <ul className="glass-panel chrome-edge divide-y overflow-hidden rounded-2xl text-card-foreground">
+      <ul className="glass-panel chrome-edge rhinestone-edge divide-y overflow-hidden rounded-2xl text-card-foreground">
         {items.map((conversation) => {
           const { otherUser, lastMessage, unreadCount } = conversation;
           const hasUnread = unreadCount > 0;

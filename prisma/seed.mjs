@@ -22,6 +22,7 @@ async function upsertUser(user, passwordHash) {
       name: user.name,
       bio: user.bio,
       location: user.location,
+      role: user.role ?? "USER",
       passwordHash,
     },
     create: {
@@ -116,6 +117,7 @@ async function main() {
   }
 
   const usersData = [
+    { email: "admin@skillswap.dev", name: "SkillSwap Admin", location: "İstanbul", bio: "SkillSwap yönetim hesabı.", role: "ADMIN" },
     { email: "ayse@skillswap.dev", name: "Ayşe Yılmaz", location: "İstanbul", bio: "Bilgisayar mühendisliği öğrencisiyim. Python öğretip İngilizce pratiği yapmak istiyorum." },
     { email: "mert@skillswap.dev", name: "Mert Demir", location: "Ankara", bio: "İngilizce öğretmeniyim, boş zamanlarımda yazılım ve tasarım öğreniyorum." },
     { email: "zeynep@skillswap.dev", name: "Zeynep Kaya", location: "İzmir", bio: "Ürün tasarımcısıyım. Figma öğretebilir, akustik gitar öğrenebilirim." },

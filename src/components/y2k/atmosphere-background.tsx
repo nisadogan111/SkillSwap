@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { BeadWave } from "@/components/y2k/bead-wave";
 import { isNarrowViewport, prefersReducedMotion } from "@/lib/motion";
 
 type Particle = {
@@ -20,8 +21,7 @@ export function AtmosphereBackground() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const reduceMotion = prefersReducedMotion();
-    if (reduceMotion) return;
+    if (prefersReducedMotion()) return;
 
     const context = canvas.getContext("2d", { alpha: true });
     if (!context) return;
@@ -42,21 +42,39 @@ export function AtmosphereBackground() {
       canvas.style.height = `${height}px`;
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = isNarrowViewport() ? 12 : 34;
+      const count = isNarrowViewport() ? 18 : 42;
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        r: Math.random() * 1.3 + 0.35,
-        vx: (Math.random() - 0.5) * 0.12,
-        vy: -(Math.random() * 0.18 + 0.04),
-        a: Math.random() * 0.45 + 0.18,
+        r: Math.random() * 1.4 + 0.3,
+        vx: (Math.random() - 0.5) * 0.08,
+        vy: -(Math.random() * 0.12 + 0.03),
+        a: Math.random() * 0.5 + 0.2,
       }));
     };
 
     const draw = () => {
       if (!running) return;
       context.clearRect(0, 0, width, height);
-      const dark = document.documentElement.classList.contains("dark");
+
+      for (let i = 0; i < particles.length; i += 1) {
+        const a = particles[i];
+        for (let j = i + 1; j < particles.length; j += 1) {
+          const b = particles[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 120) {
+            context.strokeStyle = `rgba(221, 227, 238, ${0.12 * (1 - dist / 120)})`;
+            context.lineWidth = 0.6;
+            context.beginPath();
+            context.moveTo(a.x, a.y);
+            context.lineTo(b.x, b.y);
+            context.stroke();
+          }
+        }
+      }
+
       for (const particle of particles) {
         particle.x += particle.vx;
         particle.y += particle.vy;
@@ -64,9 +82,7 @@ export function AtmosphereBackground() {
         if (particle.x < -6) particle.x = width + 6;
         if (particle.x > width + 6) particle.x = -6;
         context.beginPath();
-        context.fillStyle = dark
-          ? `rgba(255, 214, 246, ${particle.a})`
-          : `rgba(255, 255, 255, ${particle.a})`;
+        context.fillStyle = `rgba(246, 247, 251, ${particle.a})`;
         context.arc(particle.x, particle.y, particle.r, 0, Math.PI * 2);
         context.fill();
       }
@@ -103,10 +119,8 @@ export function AtmosphereBackground() {
       <div className="aurora aurora-a" />
       <div className="aurora aurora-b" />
       <div className="aurora aurora-c" />
-      <div className="glass-orb glass-orb-a" />
-      <div className="glass-orb glass-orb-b" />
-      <div className="glass-orb glass-orb-c" />
       <canvas ref={canvasRef} className="atmosphere-canvas" />
+      <BeadWave className="bead-wave" />
     </div>
   );
 }

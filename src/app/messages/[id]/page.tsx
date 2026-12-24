@@ -40,8 +40,9 @@ export default async function ConversationPage({ params }: PageProps) {
   const { otherUser } = conversation;
 
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-3xl flex-col sm:border-x">
-      <header className="flex items-center gap-3 border-b bg-background px-3 py-2.5 sm:px-5">
+    <div className="glass-panel chrome-edge relative mx-auto mb-16 flex h-[calc(100dvh-4rem)] w-full max-w-3xl flex-col sm:border-x">
+      <div className="bead-divider pointer-events-none" />
+      <header className="flex items-center gap-3 border-b border-white/10 px-3 py-2.5 sm:px-5">
         <Button asChild variant="ghost" size="sm" className="h-9 w-9 shrink-0 p-0">
           <Link href="/messages" aria-label="Mesajlara dön">
             <span aria-hidden="true" className="text-lg">←</span>

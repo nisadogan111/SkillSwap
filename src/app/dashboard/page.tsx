@@ -26,6 +26,7 @@ import { AnimatedNumber } from "@/components/y2k/animated-number";
 import { CompatibilityRing } from "@/components/y2k/compatibility-ring";
 import { InteractiveCard } from "@/components/y2k/interactive-card";
 import { logoutUser } from "@/lib/actions/auth";
+import { userIsAdmin } from "@/lib/admin";
 import { getIncomingPendingCount, getMatchHistory, getMatchStatusCounts } from "@/lib/matches";
 import { getUnreadMessageCount } from "@/lib/messages";
 import { getUnreadNotificationCount } from "@/lib/notifications";
@@ -54,6 +55,7 @@ export default async function DashboardPage() {
     matchCounts,
     recentMatches,
     recommendedSkills,
+    isAdmin,
   ] = await Promise.all([
     getUnreadNotificationCount(userId),
     getIncomingPendingCount(userId),
@@ -62,11 +64,12 @@ export default async function DashboardPage() {
     getMatchStatusCounts(userId),
     getMatchHistory(userId, { direction: "all", limit: 4 }),
     getRecommendedSkills(userId, 6),
+    userIsAdmin(userId),
   ]);
 
   return (
     <div className="page-shell">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <header className="chrome-bar">
         <Link href="/" className="font-display text-lg font-semibold tracking-tight">
           SkillSwap
         </Link>
@@ -108,6 +111,11 @@ export default async function DashboardPage() {
           <Button asChild variant="ghost" size="sm">
             <Link href="/profile">Profilim</Link>
           </Button>
+          {isAdmin ? (
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/admin">Yönetim</Link>
+            </Button>
+          ) : null}
           <form action={logoutUser}>
             <Button type="submit" variant="outline" size="sm">
               Çıkış yap

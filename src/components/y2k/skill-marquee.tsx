@@ -4,7 +4,7 @@ const DEFAULT_SKILLS = [
   "Gitar",
   "Tasarım",
   "Yoga",
-  "Fotoğraf",
+  "Fotoğrafçılık",
   "İspanyolca",
   "Piyano",
   "Veri analizi",

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { sanitizeMessageContent } from "@/lib/validations/message";
+
 export const MATCH_SUGGESTIONS_DEFAULT_LIMIT = 12;
 export const MATCH_SUGGESTIONS_MAX_LIMIT = 30;
 
@@ -14,8 +16,12 @@ export const createMatchSchema = z.object({
     .trim()
     .max(300, "Takas notu en fazla 300 karakter olabilir.")
     .optional()
-    .transform((value) => (value && value.length > 0 ? value : null)),
-});
+    .transform((value) => {
+      if (!value) return null;
+      const sanitized = sanitizeMessageContent(value);
+      return sanitized.length > 0 ? sanitized : null;
+    }),
+}).strict();
 
 export type CreateMatchInput = z.infer<typeof createMatchSchema>;
 
@@ -26,7 +32,7 @@ export const matchActionSchema = z.object({
   action: z.enum(MATCH_ACTIONS, {
     errorMap: () => ({ message: "Geçersiz işlem. ACCEPT, REJECT veya CANCEL olmalıdır." }),
   }),
-});
+}).strict();
 
 export const MATCH_STATUS_VALUES = [
   "PENDING",

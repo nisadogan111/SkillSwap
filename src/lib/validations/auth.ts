@@ -17,7 +17,7 @@ export const loginSchema = z.object({
     .string({ required_error: "Şifre zorunludur." })
     .min(1, "Şifre zorunludur.")
     .max(PASSWORD_MAX_LENGTH, "Şifre en fazla 72 karakter olabilir."),
-});
+}).strict();
 
 export const registerSchema = z
   .object({
@@ -35,6 +35,7 @@ export const registerSchema = z
       .regex(/[0-9]/, "Şifre en az bir rakam içermelidir."),
     confirmPassword: z.string({ required_error: "Şifre tekrarı zorunludur." }),
   })
+  .strict()
   .refine((data) => data.password === data.confirmPassword, {
     message: "Şifreler eşleşmiyor.",
     path: ["confirmPassword"],

@@ -9,6 +9,7 @@ export const PROTECTED_ROUTES = [
   "/skills",
   "/matches",
   "/messages",
+  "/admin",
 ];
 
 export const AUTH_ROUTES = ["/login", "/register"];

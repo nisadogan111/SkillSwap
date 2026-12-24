@@ -59,9 +59,9 @@ export default async function SkillDetailPage({ params }: PageProps) {
     : await getMatchBetweenUsers(session.user.id, detail.user.id);
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-8 px-4 py-6 sm:px-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
+    <div className="page-shell max-w-4xl gap-8">
+      <header className="chrome-bar">
+        <Link href="/" className="font-display text-lg font-semibold tracking-tight">
           SkillSwap
         </Link>
         <div className="flex flex-wrap items-center justify-end gap-2">

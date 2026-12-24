@@ -30,7 +30,7 @@ export default async function MessagesPage() {
 
   return (
     <div className="page-shell gap-8">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <header className="chrome-bar">
         <Link href="/" className="font-display text-lg font-semibold tracking-tight">
           SkillSwap
         </Link>

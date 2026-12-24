@@ -5,9 +5,9 @@ import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/password";
 import {
   AUTH_RATE_LIMITS,
+  consumeRateLimit,
   getClientIp,
-  rateLimit,
-  resetRateLimit,
+  resetRateLimitShared,
 } from "@/lib/rate-limit";
 import { loginSchema } from "@/lib/validations/auth";
 
@@ -43,17 +43,21 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         password: { label: "Şifre", type: "password" },
       },
       async authorize(credentials, request) {
-        const parsed = loginSchema.safeParse(credentials);
+        const parsed = loginSchema.safeParse({
+          email: credentials?.email,
+          password: credentials?.password,
+        });
         if (!parsed.success) return null;
 
         const { email, password } = parsed.data;
         const rateLimitKey = `login:${getClientIp(request.headers)}:${email}`;
         const emailRateLimitKey = `login-email:${email}`;
 
-        if (
-          !rateLimit(rateLimitKey, AUTH_RATE_LIMITS.login).success ||
-          !rateLimit(emailRateLimitKey, AUTH_RATE_LIMITS.loginPerEmail).success
-        ) {
+        const [ipLimit, emailLimit] = await Promise.all([
+          consumeRateLimit(rateLimitKey, AUTH_RATE_LIMITS.login),
+          consumeRateLimit(emailRateLimitKey, AUTH_RATE_LIMITS.loginPerEmail),
+        ]);
+        if (!ipLimit.success || !emailLimit.success) {
           console.warn("[auth] Giriş rate limit aşıldı.");
           throw new RateLimitedError();
         }
@@ -72,8 +76,8 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         const isValid = await verifyPassword(password, user?.passwordHash);
         if (!user || !isValid) return null;
 
-        resetRateLimit(rateLimitKey);
-        resetRateLimit(emailRateLimitKey);
+        await resetRateLimitShared(rateLimitKey);
+        await resetRateLimitShared(emailRateLimitKey);
 
         return {
           id: user.id,

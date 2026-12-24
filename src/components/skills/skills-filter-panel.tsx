@@ -105,7 +105,7 @@ export function SkillsFilterPanel({
   return (
     <section
       aria-label="Arama ve filtreler"
-      className="flex flex-col gap-4 rounded-lg border bg-card p-4"
+      className="glass-panel chrome-edge flex flex-col gap-4 rounded-2xl p-4"
     >
       <form
         role="search"

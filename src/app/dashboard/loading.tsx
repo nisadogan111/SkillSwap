@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function DashboardLoading() {
   return (
     <div className="page-shell gap-8" aria-busy="true">
-      <div className="flex items-center justify-between gap-4">
+      <div className="chrome-bar">
         <Skeleton className="h-7 w-28" />
         <div className="flex gap-2">
           <Skeleton className="h-9 w-9 rounded-full" />

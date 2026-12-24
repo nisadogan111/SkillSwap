@@ -38,7 +38,7 @@ export function UserAvatar({
   return (
     <div
       className={cn(
-        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 font-semibold text-primary",
+        "avatar-rhinestone relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 font-semibold text-primary",
         className,
       )}
       style={{ width: size, height: size, fontSize: size * 0.36 }}

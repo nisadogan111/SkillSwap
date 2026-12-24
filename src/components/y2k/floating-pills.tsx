@@ -3,6 +3,8 @@ const PILLS = [
   { label: "İngilizce", className: "float-pill-b" },
   { label: "Gitar", className: "float-pill-c" },
   { label: "Tasarım", className: "float-pill-d" },
+  { label: "Fotoğrafçılık", className: "float-pill-e" },
+  { label: "Yoga", className: "float-pill-f" },
 ];
 
 export function FloatingPills() {

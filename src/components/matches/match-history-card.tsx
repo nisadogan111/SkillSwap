@@ -103,6 +103,11 @@ export function MatchHistoryCard({
           <p className="text-xs text-muted-foreground">{describeTimeline(match)}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <div className="constellation-bridge hidden sm:flex" aria-hidden="true">
+            <span />
+            <i />
+            <span />
+          </div>
           <CompatibilityRing score={match.score} size={48} />
           <MatchStatusBadge status={status} />
         </div>

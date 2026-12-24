@@ -19,7 +19,7 @@ export default function Error({
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
       <p className="text-sm font-medium text-primary">500</p>
-      <h1 className="text-2xl font-semibold tracking-tight">
+      <h1 className="chrome-title font-display text-2xl font-semibold tracking-tight">
         Bir şeyler ters gitti
       </h1>
       <p className="text-muted-foreground">

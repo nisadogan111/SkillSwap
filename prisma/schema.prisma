@@ -34,6 +34,11 @@ enum MatchStatus {
   CANCELLED
 }
 
+enum Role {
+  USER
+  ADMIN
+}
+
 // Faz 12: Eşleşme yaşam döngüsü bildirimleri. Faz 13: yeni mesaj.
 enum NotificationType {
   MATCH_REQUEST
@@ -57,6 +62,7 @@ model User {
   bio          String?
   avatarUrl    String?
   location     String?
+  role         Role     @default(USER)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -71,6 +77,16 @@ model User {
   actedNotifications   Notification[] @relation("NotificationActor")
 
   @@index([createdAt])
+  @@index([role])
+}
+
+// Çok örnekli (Vercel) ortamda paylaşılan hız sınırı kovaları.
+model RateLimitBucket {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
 }
 
 model Skill {
