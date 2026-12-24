@@ -48,8 +48,13 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
 
         const { email, password } = parsed.data;
         const rateLimitKey = `login:${getClientIp(request.headers)}:${email}`;
+        const emailRateLimitKey = `login-email:${email}`;
 
-        if (!rateLimit(rateLimitKey, AUTH_RATE_LIMITS.login).success) {
+        if (
+          !rateLimit(rateLimitKey, AUTH_RATE_LIMITS.login).success ||
+          !rateLimit(emailRateLimitKey, AUTH_RATE_LIMITS.loginPerEmail).success
+        ) {
+          console.warn("[auth] Giriş rate limit aşıldı.");
           throw new RateLimitedError();
         }
 
@@ -68,6 +73,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         if (!user || !isValid) return null;
 
         resetRateLimit(rateLimitKey);
+        resetRateLimit(emailRateLimitKey);
 
         return {
           id: user.id,

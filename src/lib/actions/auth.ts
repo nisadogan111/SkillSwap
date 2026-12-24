@@ -8,25 +8,13 @@ import { DEFAULT_LOGIN_REDIRECT } from "@/auth.config";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
 import { AUTH_RATE_LIMITS, getClientIp, rateLimit } from "@/lib/rate-limit";
+import { safeRedirect } from "@/lib/safe-redirect";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
 
 export type AuthActionState = {
   error?: string;
   fieldErrors?: Partial<Record<string, string[]>>;
 };
-
-// Açık yönlendirme (open redirect) saldırısını önler: yalnızca site içi yollar.
-function safeRedirect(callbackUrl: FormDataEntryValue | null): string {
-  if (
-    typeof callbackUrl === "string" &&
-    callbackUrl.startsWith("/") &&
-    !callbackUrl.startsWith("//") &&
-    !callbackUrl.startsWith("/\\")
-  ) {
-    return callbackUrl;
-  }
-  return DEFAULT_LOGIN_REDIRECT;
-}
 
 async function signInWithCredentials(
   email: string,

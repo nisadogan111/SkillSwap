@@ -8,7 +8,12 @@ import {
   isValidUserId,
   publicProfileSelect,
 } from "@/lib/profile";
-import { PROFILE_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
+import {
+  PROFILE_RATE_LIMITS,
+  PUBLIC_RATE_LIMITS,
+  getClientIp,
+  rateLimit,
+} from "@/lib/rate-limit";
 import { updateProfileSchema } from "@/lib/validations/profile";
 
 type RouteContext = { params: { id: string } };
@@ -22,7 +27,20 @@ function errorResponse(
   return NextResponse.json({ error, ...extra }, { status, headers });
 }
 
-export async function GET(_request: Request, { params }: RouteContext) {
+export async function GET(request: Request, { params }: RouteContext) {
+  const limit = rateLimit(
+    `public-read:${getClientIp(request.headers)}`,
+    PUBLIC_RATE_LIMITS.read
+  );
+  if (!limit.success) {
+    return errorResponse(
+      429,
+      "Çok fazla istek gönderdin. Lütfen biraz sonra tekrar dene.",
+      undefined,
+      { "Retry-After": String(limit.retryAfterSeconds) }
+    );
+  }
+
   try {
     const profile = await getPublicProfile(params.id);
     if (!profile) return errorResponse(404, "Kullanıcı bulunamadı.");

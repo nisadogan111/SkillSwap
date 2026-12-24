@@ -9,7 +9,12 @@ import {
   validationErrorResponse,
 } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
-import { SKILL_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
+import {
+  PUBLIC_RATE_LIMITS,
+  SKILL_RATE_LIMITS,
+  getClientIp,
+  rateLimit,
+} from "@/lib/rate-limit";
 import { slugifySkillName } from "@/lib/skill-options";
 import { skillSelect } from "@/lib/skills";
 import { createSkillSchema, skillQuerySchema } from "@/lib/validations/skill";
@@ -26,6 +31,12 @@ function findExistingSkill(name: string, slug: string) {
 }
 
 export async function GET(request: Request) {
+  const limit = rateLimit(
+    `public-read:${getClientIp(request.headers)}`,
+    PUBLIC_RATE_LIMITS.read
+  );
+  if (!limit.success) return rateLimitResponse(limit.retryAfterSeconds);
+
   const { searchParams } = new URL(request.url);
   const parsed = skillQuerySchema.safeParse({
     category: searchParams.get("category") ?? undefined,

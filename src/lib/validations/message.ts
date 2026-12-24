@@ -12,7 +12,8 @@ export const MESSAGES_MAX_LIMIT = 100;
 export const CONVERSATIONS_DEFAULT_LIMIT = 20;
 export const CONVERSATIONS_MAX_LIMIT = 50;
 
-const HTML_TAG_PATTERN = /<!--[\s\S]*?-->|<\/?[a-z][a-z0-9-]*(?:\s[^<>]*)?\/?>/gi;
+// Tarayıcılar etiket adından sonra "/" karakterini de ayırıcı sayar: <svg/onload=...>
+const HTML_TAG_PATTERN = /<!--[\s\S]*?-->|<\/?[a-z][a-z0-9-]*(?:[\s/][^<>]*)?>/gi;
 // \t ve \n dışındaki kontrol karakterleri.
 const CONTROL_CHAR_PATTERN = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/g;
 // Görünmez / yön değiştiren karakterler (metin sahteciliği). ZWJ (\u200D) emoji dizileri için korunur.

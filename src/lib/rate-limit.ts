@@ -48,15 +48,26 @@ export function resetRateLimit(key: string) {
   buckets.delete(key);
 }
 
+const IP_MAX_LENGTH = 45;
+
+// Başlık istemci tarafından gönderilebilir; anahtar şişirmesini önlemek için uzunluk sınırlanır.
 export function getClientIp(headers: Headers): string {
-  const forwarded = headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return headers.get("x-real-ip") ?? "unknown";
+  const forwarded = headers.get("x-forwarded-for")?.split(",")[0].trim();
+  const ip = forwarded || headers.get("x-real-ip")?.trim();
+  return ip ? ip.slice(0, IP_MAX_LENGTH) : "unknown";
 }
 
 export const AUTH_RATE_LIMITS = {
   login: { limit: 5, windowMs: 15 * 60 * 1000 },
+  // X-Forwarded-For sahtelenip IP değiştirilse bile tek hesaba kaba kuvvet sınırlanır.
+  loginPerEmail: { limit: 20, windowMs: 15 * 60 * 1000 },
   register: { limit: 5, windowMs: 60 * 60 * 1000 },
+} as const;
+
+export const PUBLIC_RATE_LIMITS = {
+  // Oturum gerektirmeyen uçlar IP bazında sınırlanır (kazıma / DoS).
+  read: { limit: 300, windowMs: 10 * 60 * 1000 },
+  health: { limit: 30, windowMs: 60 * 1000 },
 } as const;
 
 export const PROFILE_RATE_LIMITS = {
