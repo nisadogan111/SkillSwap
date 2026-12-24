@@ -10,13 +10,7 @@ import {
 import { MatchHistoryList } from "@/components/matches/match-history-list";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { getMatchHistory, getMatchStatusCounts } from "@/lib/matches";
 import { getUnreadMessageCount } from "@/lib/messages";
 import { getUnreadNotificationCount } from "@/lib/notifications";
@@ -110,25 +104,17 @@ export default async function MatchesPage({ searchParams }: PageProps) {
             filterQuery={filterQuery}
           />
         ) : (
-          <Card className="border-dashed">
-            <CardHeader className="items-center text-center">
-              <CardTitle className="text-base">
-                {isFiltered ? "Bu filtrede kayıt yok" : "Henüz takas isteğin yok"}
-              </CardTitle>
-              <CardDescription className="max-w-md">
-                {isFiltered
-                  ? "Farklı bir durum veya yön seçerek diğer isteklerine bakabilirsin."
-                  : "Panelindeki önerilerden birine takas isteği göndererek başlayabilirsin."}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex justify-center">
-              <Button asChild size="sm" variant={isFiltered ? "outline" : "default"}>
-                <Link href={isFiltered ? buildMatchesHref({ direction: "all" }) : "/dashboard"}>
-                  {isFiltered ? "Filtreleri temizle" : "Önerilere git"}
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
+          <EmptyState
+            title={isFiltered ? "Bu filtrede kayıt yok" : "Henüz takas isteğin yok"}
+            description={
+              isFiltered
+                ? "Farklı bir durum veya yön seçerek diğer isteklerine bakabilirsin."
+                : "Panelindeki önerilerden birine takas isteği göndererek başlayabilirsin."
+            }
+            actionHref={isFiltered ? buildMatchesHref({ direction: "all" }) : "/dashboard"}
+            actionLabel={isFiltered ? "Filtreleri temizle" : "Önerilere git"}
+            actionVariant={isFiltered ? "outline" : "default"}
+          />
         )}
       </main>
     </div>

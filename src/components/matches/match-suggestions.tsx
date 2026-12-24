@@ -1,14 +1,5 @@
-import Link from "next/link";
-
 import { MatchSuggestionCard } from "@/components/matches/match-suggestion-card";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getMatchSuggestions } from "@/lib/match-algorithm";
 
@@ -22,19 +13,12 @@ function SuggestionsEmptyState({
   showAddSkill: boolean;
 }) {
   return (
-    <Card className="border-dashed">
-      <CardHeader className="items-center text-center">
-        <CardTitle className="text-base">{title}</CardTitle>
-        <CardDescription className="max-w-md">{description}</CardDescription>
-      </CardHeader>
-      {showAddSkill ? (
-        <CardContent className="flex justify-center">
-          <Button asChild size="sm">
-            <Link href="/skills/new">Beceri ekle</Link>
-          </Button>
-        </CardContent>
-      ) : null}
-    </Card>
+    <EmptyState
+      title={title}
+      description={description}
+      actionHref={showAddSkill ? "/skills/new" : undefined}
+      actionLabel={showAddSkill ? "Beceri ekle" : undefined}
+    />
   );
 }
 

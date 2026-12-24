@@ -17,18 +17,26 @@ const steps = [
 
 export function HowItWorks() {
   return (
-    <section aria-labelledby="nasil-calisir" className="grid gap-4 sm:grid-cols-3">
-      {steps.map((step, index) => (
-        <Card key={step.title}>
-          <CardHeader>
-            <p className="text-sm font-medium text-primary">0{index + 1}</p>
-            <CardTitle id={index === 0 ? "nasil-calisir" : undefined}>
-              {step.title}
-            </CardTitle>
-            <CardDescription>{step.description}</CardDescription>
-          </CardHeader>
-        </Card>
-      ))}
+    <section aria-labelledby="nasil-calisir" className="space-y-5">
+      <div className="space-y-1">
+        <p className="text-sm font-medium uppercase tracking-wide text-primary">
+          3 adımda başla
+        </p>
+        <h2 id="nasil-calisir" className="text-2xl font-semibold tracking-tight">
+          Nasıl Çalışır?
+        </h2>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        {steps.map((step, index) => (
+          <Card key={step.title} className="hover:-translate-y-0.5 hover:shadow-soft">
+            <CardHeader>
+              <p className="text-sm font-medium text-primary">0{index + 1}</p>
+              <CardTitle>{step.title}</CardTitle>
+              <CardDescription>{step.description}</CardDescription>
+            </CardHeader>
+          </Card>
+        ))}
+      </div>
     </section>
   );
 }

@@ -2,206 +2,358 @@ import { PrismaClient, SkillType, SkillLevel, MatchStatus, MatchSide } from "@pr
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
+const SEED_PASSWORD = "SkillSwap123!";
 
 // src/lib/password.ts ile aynı maliyet faktörü kullanılmalı.
 function hashPassword(plainText) {
   return bcrypt.hashSync(plainText, 12);
 }
 
-async function main() {
-  console.log("SkillSwap seed verileri yükleniyor...");
+function conversationPair(firstUserId, secondUserId) {
+  return firstUserId < secondUserId
+    ? { userAId: firstUserId, userBId: secondUserId }
+    : { userAId: secondUserId, userBId: firstUserId };
+}
 
-  const skillsData = [
-    {
-      name: "Python",
-      slug: "python",
-      category: "Yazılım",
-      description: "Temel Python, veri analizi ve backend geliştirme.",
+async function upsertUser(user, passwordHash) {
+  return prisma.user.upsert({
+    where: { email: user.email },
+    update: {
+      name: user.name,
+      bio: user.bio,
+      location: user.location,
+      passwordHash,
     },
-    {
-      name: "İngilizce Konuşma",
-      slug: "ingilizce-konusma",
-      category: "Yabancı Dil",
-      description: "Günlük konuşma pratiği ve telaffuz geliştirme.",
-    },
-    {
-      name: "UI/UX Tasarım",
-      slug: "ui-ux-tasarim",
-      category: "Tasarım",
-      description: "Figma ile arayüz tasarımı ve kullanıcı deneyimi temelleri.",
-    },
-    {
-      name: "Gitar",
-      slug: "gitar",
-      category: "Müzik",
-      description: "Akustik ve klasik gitar başlangıç-orta seviye dersleri.",
-    },
-    {
-      name: "TypeScript",
-      slug: "typescript",
-      category: "Yazılım",
-      description: "Tip güvenli modern JavaScript ve web uygulamaları.",
-    },
-  ];
-
-  const skills = {};
-  for (const s of skillsData) {
-    skills[s.slug] = await prisma.skill.upsert({
-      where: { slug: s.slug },
-      update: { name: s.name, category: s.category, description: s.description },
-      create: s,
-    });
-  }
-
-  const ayse = await prisma.user.upsert({
-    where: { email: "ayse@skillswap.dev" },
-    update: { name: "Ayşe Yılmaz", passwordHash: hashPassword("SkillSwap123!") },
     create: {
-      email: "ayse@skillswap.dev",
-      passwordHash: hashPassword("SkillSwap123!"),
-      name: "Ayşe Yılmaz",
-      bio: "Bilgisayar mühendisliği öğrencisiyim. Python öğretip İngilizce pratiği yapmak istiyorum.",
-      location: "İstanbul",
+      ...user,
+      passwordHash,
     },
   });
+}
 
-  const mert = await prisma.user.upsert({
-    where: { email: "mert@skillswap.dev" },
-    update: { name: "Mert Demir", passwordHash: hashPassword("SkillSwap123!") },
-    create: {
-      email: "mert@skillswap.dev",
-      passwordHash: hashPassword("SkillSwap123!"),
-      name: "Mert Demir",
-      bio: "İngilizce öğretmeniyim, boş zamanlarımda yazılım ve tasarım öğreniyorum.",
-      location: "Ankara",
-    },
-  });
-
-  const zeynep = await prisma.user.upsert({
-    where: { email: "zeynep@skillswap.dev" },
-    update: { name: "Zeynep Kaya", passwordHash: hashPassword("SkillSwap123!") },
-    create: {
-      email: "zeynep@skillswap.dev",
-      passwordHash: hashPassword("SkillSwap123!"),
-      name: "Zeynep Kaya",
-      bio: "Ürün tasarımcısıyım. Figma öğretebilir, akustik gitar öğrenebilirim.",
-      location: "İzmir",
-    },
-  });
-
-  // Faz 11: Karşılıklı eşleşme senaryoları (Can ↔ Zeynep, Elif ↔ Ayşe).
-  const can = await prisma.user.upsert({
-    where: { email: "can@skillswap.dev" },
-    update: { name: "Can Öztürk", passwordHash: hashPassword("SkillSwap123!") },
-    create: {
-      email: "can@skillswap.dev",
-      passwordHash: hashPassword("SkillSwap123!"),
-      name: "Can Öztürk",
-      bio: "10 yıldır gitar çalıyorum, arayüz tasarımı öğrenmek istiyorum.",
-      location: "Bursa",
-    },
-  });
-
-  const elif = await prisma.user.upsert({
-    where: { email: "elif@skillswap.dev" },
-    update: { name: "Elif Şahin", passwordHash: hashPassword("SkillSwap123!") },
-    create: {
-      email: "elif@skillswap.dev",
-      passwordHash: hashPassword("SkillSwap123!"),
-      name: "Elif Şahin",
-      bio: "Londra'da yaşadım, İngilizce konuşma pratiği yaptırabilirim. Python öğrenmek istiyorum.",
-      location: "İstanbul",
-    },
-  });
-
-  const userSkillsData = [
-    { userId: can.id, skillId: skills["gitar"].id, type: SkillType.TEACH, level: SkillLevel.EXPERT },
-    { userId: can.id, skillId: skills["ui-ux-tasarim"].id, type: SkillType.LEARN, level: SkillLevel.BEGINNER },
-    { userId: elif.id, skillId: skills["ingilizce-konusma"].id, type: SkillType.TEACH, level: SkillLevel.ADVANCED },
-    { userId: elif.id, skillId: skills["python"].id, type: SkillType.LEARN, level: SkillLevel.BEGINNER },
-    { userId: elif.id, skillId: skills["typescript"].id, type: SkillType.LEARN, level: SkillLevel.BEGINNER },
-    { userId: ayse.id, skillId: skills["python"].id, type: SkillType.TEACH, level: SkillLevel.ADVANCED },
-    { userId: ayse.id, skillId: skills["ingilizce-konusma"].id, type: SkillType.LEARN, level: SkillLevel.INTERMEDIATE },
-    { userId: mert.id, skillId: skills["ingilizce-konusma"].id, type: SkillType.TEACH, level: SkillLevel.EXPERT },
-    { userId: mert.id, skillId: skills["python"].id, type: SkillType.LEARN, level: SkillLevel.BEGINNER },
-    { userId: zeynep.id, skillId: skills["ui-ux-tasarim"].id, type: SkillType.TEACH, level: SkillLevel.ADVANCED },
-    { userId: zeynep.id, skillId: skills["gitar"].id, type: SkillType.LEARN, level: SkillLevel.BEGINNER },
-  ];
-
-  for (const us of userSkillsData) {
-    await prisma.userSkill.upsert({
-      where: {
-        userId_skillId_type: {
-          userId: us.userId,
-          skillId: us.skillId,
-          type: us.type,
-        },
-      },
-      update: { level: us.level },
-      create: us,
-    });
-  }
-
-  const match = await prisma.match.upsert({
-    where: {
-      requesterId_receiverId: {
-        requesterId: ayse.id,
-        receiverId: mert.id,
-      },
-    },
-    update: { status: MatchStatus.ACCEPTED, score: 2 },
-    create: {
-      requesterId: ayse.id,
-      receiverId: mert.id,
-      status: MatchStatus.ACCEPTED,
-      score: 2,
-      note: "Merhaba Mert, Python karşılığında İngilizce konuşma pratiği yapabilir miyiz?",
-    },
-  });
-
-  await prisma.matchSkill.createMany({
-    data: [
-      { matchId: match.id, skillId: skills["python"].id, taughtBy: MatchSide.REQUESTER },
-      { matchId: match.id, skillId: skills["ingilizce-konusma"].id, taughtBy: MatchSide.RECEIVER },
-    ],
-    skipDuplicates: true,
-  });
-
-  // Konuşma çifti veritabanındaki CHECK kısıtı gereği userAId < userBId sırasıyla yazılır.
-  const [userAId, userBId] = ayse.id < mert.id ? [ayse.id, mert.id] : [mert.id, ayse.id];
-
+async function ensureConversation(match, messages) {
+  const pair = conversationPair(match.requesterId, match.receiverId);
   const conversation = await prisma.conversation.upsert({
-    where: { userAId_userBId: { userAId, userBId } },
+    where: { userAId_userBId: pair },
     update: { matchId: match.id },
-    create: { matchId: match.id, userAId, userBId },
+    create: { matchId: match.id, ...pair },
   });
 
   const existingMessageCount = await prisma.message.count({
     where: { conversationId: conversation.id },
   });
 
-  if (existingMessageCount === 0) {
-    const firstAt = new Date(Date.now() - 5 * 60 * 1000);
-    await prisma.message.create({
+  if (existingMessageCount > 0 || messages.length === 0) {
+    return conversation;
+  }
+
+  let lastMessage = null;
+  for (const [index, message] of messages.entries()) {
+    const createdAt = new Date(Date.now() - (messages.length - index) * 6 * 60 * 1000);
+    lastMessage = await prisma.message.create({
       data: {
         conversationId: conversation.id,
-        senderId: ayse.id,
-        content: "Merhaba Mert! Eşleşmemiz harika oldu, bu hafta sonu başlayalım mı?",
-        createdAt: firstAt,
-        readAt: firstAt,
+        senderId: message.senderId,
+        content: message.content,
+        createdAt,
+        readAt: message.read ? createdAt : null,
       },
     });
-    const last = await prisma.message.create({
-      data: {
-        conversationId: conversation.id,
-        senderId: mert.id,
-        content: "Selam Ayşe, kesinlikle! Cumartesi öğleden sonra bana çok uygun.",
-      },
-    });
+  }
+
+  if (lastMessage) {
     await prisma.conversation.update({
       where: { id: conversation.id },
-      data: { lastMessageId: last.id, lastMessageAt: last.createdAt },
+      data: { lastMessageId: lastMessage.id, lastMessageAt: lastMessage.createdAt },
     });
+  }
+
+  return conversation;
+}
+
+async function main() {
+  console.log("SkillSwap seed verileri yükleniyor...");
+  const passwordHash = hashPassword(SEED_PASSWORD);
+
+  const skillsData = [
+    { name: "Python", slug: "python", category: "Yazılım", description: "Temel Python, veri analizi ve backend geliştirme." },
+    { name: "TypeScript", slug: "typescript", category: "Yazılım", description: "Tip güvenli modern JavaScript ve web uygulamaları." },
+    { name: "React", slug: "react", category: "Yazılım", description: "Bileşen tabanlı arayüz geliştirme ve state yönetimi." },
+    { name: "SQL", slug: "sql", category: "Yazılım", description: "İlişkisel veritabanı sorguları ve veri modelleme." },
+    { name: "Git", slug: "git", category: "Yazılım", description: "Sürüm kontrolü, branch stratejileri ve ekip çalışması." },
+    { name: "UI/UX Tasarım", slug: "ui-ux-tasarim", category: "Tasarım", description: "Figma ile arayüz tasarımı ve kullanıcı deneyimi temelleri." },
+    { name: "Figma Prototipleme", slug: "figma-prototipleme", category: "Tasarım", description: "Etkileşimli prototip, bileşen kütüphanesi ve tasarım sistemi." },
+    { name: "Grafik Tasarım", slug: "grafik-tasarim", category: "Tasarım", description: "Tipografi, renk ve sosyal medya görselleri." },
+    { name: "İngilizce Konuşma", slug: "ingilizce-konusma", category: "Yabancı Dil", description: "Günlük konuşma pratiği ve telaffuz geliştirme." },
+    { name: "Almanca", slug: "almanca", category: "Yabancı Dil", description: "Günlük Almanca kalıplar ve temel gramer." },
+    { name: "İspanyolca", slug: "ispanyolca", category: "Yabancı Dil", description: "Başlangıç seviyesinde konuşma ve kelime çalışmaları." },
+    { name: "Gitar", slug: "gitar", category: "Müzik", description: "Akustik ve klasik gitar başlangıç-orta seviye dersleri." },
+    { name: "Piyano", slug: "piyano", category: "Müzik", description: "Temel piyano tekniği, akorlar ve basit parçalar." },
+    { name: "Şan", slug: "san", category: "Müzik", description: "Nefes, entonasyon ve sahne performansı." },
+    { name: "Yoga", slug: "yoga", category: "Spor", description: "Başlangıç yoga akışları, nefes ve esneme." },
+    { name: "Yüzme", slug: "yuzme", category: "Spor", description: "Su güvenliği ve temel yüzme stilleri." },
+    { name: "Fotoğrafçılık", slug: "fotografcilik", category: "Sanat", description: "Kompozisyon, ışık ve mobil/DSLR çekim teknikleri." },
+    { name: "Suluboya", slug: "suluboya", category: "Sanat", description: "Temel suluboya teknikleri ve renk karışımları." },
+    { name: "İstatistik", slug: "istatistik", category: "Akademik", description: "Betimsel istatistik, olasılık ve veri yorumlama." },
+    { name: "Akademik Yazım", slug: "akademik-yazim", category: "Akademik", description: "Makale yapısı, kaynak gösterme ve akademik dil." },
+    { name: "Topluluk Önünde Konuşma", slug: "topluluk-onunde-konusma", category: "Kişisel Gelişim", description: "Sunum hazırlama, beden dili ve sahne hâkimiyeti." },
+    { name: "Zaman Yönetimi", slug: "zaman-yonetimi", category: "Kişisel Gelişim", description: "Önceliklendirme, odak ve haftalık planlama." },
+    { name: "Yemek Pişirme", slug: "yemek-pisirme", category: "Diğer", description: "Ev yemekleri, temel teknikler ve sofra düzeni." },
+    { name: "Dijital Pazarlama", slug: "dijital-pazarlama", category: "Diğer", description: "İçerik, sosyal medya ve temel kampanya ölçümü." },
+  ];
+
+  const skills = {};
+  for (const skill of skillsData) {
+    skills[skill.slug] = await prisma.skill.upsert({
+      where: { slug: skill.slug },
+      update: {
+        name: skill.name,
+        category: skill.category,
+        description: skill.description,
+      },
+      create: skill,
+    });
+  }
+
+  const usersData = [
+    { email: "ayse@skillswap.dev", name: "Ayşe Yılmaz", location: "İstanbul", bio: "Bilgisayar mühendisliği öğrencisiyim. Python öğretip İngilizce pratiği yapmak istiyorum." },
+    { email: "mert@skillswap.dev", name: "Mert Demir", location: "Ankara", bio: "İngilizce öğretmeniyim, boş zamanlarımda yazılım ve tasarım öğreniyorum." },
+    { email: "zeynep@skillswap.dev", name: "Zeynep Kaya", location: "İzmir", bio: "Ürün tasarımcısıyım. Figma öğretebilir, akustik gitar öğrenebilirim." },
+    { email: "can@skillswap.dev", name: "Can Öztürk", location: "Bursa", bio: "10 yıldır gitar çalıyorum, arayüz tasarımı öğrenmek istiyorum." },
+    { email: "elif@skillswap.dev", name: "Elif Şahin", location: "İstanbul", bio: "Londra'da yaşadım, İngilizce konuşma pratiği yaptırabilirim. Python öğrenmek istiyorum." },
+    { email: "deniz@skillswap.dev", name: "Deniz Arslan", location: "Antalya", bio: "Yoga eğitmeniyim. Fotoğrafçılık öğrenip daha iyi içerik üretmek istiyorum." },
+    { email: "selin@skillswap.dev", name: "Selin Aydın", location: "Eskişehir", bio: "Grafik tasarımcıyım. React öğrenerek kendi portfolyomu geliştirmek istiyorum." },
+    { email: "burak@skillswap.dev", name: "Burak Çelik", location: "Kocaeli", bio: "Backend geliştiriciyim. SQL ve Git öğretebilir, İspanyolca öğrenebilirim." },
+    { email: "ece@skillswap.dev", name: "Ece Yıldız", location: "İzmir", bio: "Piyano çalıyorum. Akademik yazım konusunda destek arıyorum." },
+    { email: "emre@skillswap.dev", name: "Emre Koç", location: "Ankara", bio: "Üniversitede istatistik çalışıyorum. Topluluk önünde konuşma pratiği yapmak istiyorum." },
+    { email: "irem@skillswap.dev", name: "İrem Şen", location: "Adana", bio: "Yemek blogu yazıyorum. Dijital pazarlama ve fotoğrafçılık öğrenmek istiyorum." },
+    { email: "kerem@skillswap.dev", name: "Kerem Aksoy", location: "Trabzon", bio: "Yüzme antrenörüyüm. Gitar öğrenmeye yeni başladım." },
+    { email: "melis@skillswap.dev", name: "Melis Kurt", location: "Muğla", bio: "Almanca öğretmeniyim. UI/UX tasarımına meraklıyım." },
+    { email: "oguzhan@skillswap.dev", name: "Oğuzhan Polat", location: "Gaziantep", bio: "Sunum koçuyum. Python ile veri analizi öğrenmek istiyorum." },
+    { email: "derya@skillswap.dev", name: "Derya Acar", location: "Samsun", bio: "Şan dersi veriyorum. Zaman yönetimi ve İngilizce konuşma üzerine çalışıyorum." },
+  ];
+
+  const users = {};
+  for (const user of usersData) {
+    users[user.email] = await upsertUser(user, passwordHash);
+  }
+
+  const userSkillsData = [
+    { email: "can@skillswap.dev", slug: "gitar", type: SkillType.TEACH, level: SkillLevel.EXPERT },
+    { email: "can@skillswap.dev", slug: "ui-ux-tasarim", type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { email: "elif@skillswap.dev", slug: "ingilizce-konusma", type: SkillType.TEACH, level: SkillLevel.ADVANCED },
+    { email: "elif@skillswap.dev", slug: "python", type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { email: "elif@skillswap.dev", slug: "typescript", type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { email: "ayse@skillswap.dev", slug: "python", type: SkillType.TEACH, level: SkillLevel.ADVANCED },
+    { email: "ayse@skillswap.dev", slug: "ingilizce-konusma", type: SkillType.LEARN, level: SkillLevel.INTERMEDIATE },
+    { email: "mert@skillswap.dev", slug: "ingilizce-konusma", type: SkillType.TEACH, level: SkillLevel.EXPERT },
+    { email: "mert@skillswap.dev", slug: "python", type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { email: "zeynep@skillswap.dev", slug: "ui-ux-tasarim", type: SkillType.TEACH, level: SkillLevel.ADVANCED },
+    { email: "zeynep@skillswap.dev", slug: "gitar", type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { email: "deniz@skillswap.dev", slug: "yoga", type: SkillType.TEACH, level: SkillLevel.EXPERT },
+    { email: "deniz@skillswap.dev", slug: "fotografcilik", type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { email: "selin@skillswap.dev", slug: "grafik-tasarim", type: SkillType.TEACH, level: SkillLevel.ADVANCED },
+    { email: "selin@skillswap.dev", slug: "react", type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { email: "burak@skillswap.dev", slug: "sql", type: SkillType.TEACH, level: SkillLevel.ADVANCED },
+    { email: "burak@skillswap.dev", slug: "git", type: SkillType.TEACH, level: SkillLevel.EXPERT },
+    { email: "burak@skillswap.dev", slug: "ispanyolca", type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { email: "ece@skillswap.dev", slug: "piyano", type: SkillType.TEACH, level: SkillLevel.ADVANCED },
+    { email: "ece@skillswap.dev", slug: "akademik-yazim", type: SkillType.LEARN, level: SkillLevel.INTERMEDIATE },
+    { email: "emre@skillswap.dev", slug: "istatistik", type: SkillType.TEACH, level: SkillLevel.ADVANCED },
+    { email: "emre@skillswap.dev", slug: "topluluk-onunde-konusma", type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { email: "irem@skillswap.dev", slug: "yemek-pisirme", type: SkillType.TEACH, level: SkillLevel.EXPERT },
+    { email: "irem@skillswap.dev", slug: "dijital-pazarlama", type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { email: "irem@skillswap.dev", slug: "fotografcilik", type: SkillType.LEARN, level: SkillLevel.INTERMEDIATE },
+    { email: "kerem@skillswap.dev", slug: "yuzme", type: SkillType.TEACH, level: SkillLevel.EXPERT },
+    { email: "kerem@skillswap.dev", slug: "gitar", type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { email: "melis@skillswap.dev", slug: "almanca", type: SkillType.TEACH, level: SkillLevel.EXPERT },
+    { email: "melis@skillswap.dev", slug: "figma-prototipleme", type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { email: "oguzhan@skillswap.dev", slug: "topluluk-onunde-konusma", type: SkillType.TEACH, level: SkillLevel.EXPERT },
+    { email: "oguzhan@skillswap.dev", slug: "python", type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { email: "derya@skillswap.dev", slug: "san", type: SkillType.TEACH, level: SkillLevel.ADVANCED },
+    { email: "derya@skillswap.dev", slug: "zaman-yonetimi", type: SkillType.LEARN, level: SkillLevel.INTERMEDIATE },
+    { email: "derya@skillswap.dev", slug: "ingilizce-konusma", type: SkillType.LEARN, level: SkillLevel.BEGINNER },
+    { email: "ayse@skillswap.dev", slug: "react", type: SkillType.TEACH, level: SkillLevel.INTERMEDIATE },
+    { email: "zeynep@skillswap.dev", slug: "figma-prototipleme", type: SkillType.TEACH, level: SkillLevel.ADVANCED },
+    { email: "mert@skillswap.dev", slug: "akademik-yazim", type: SkillType.TEACH, level: SkillLevel.INTERMEDIATE },
+    { email: "selin@skillswap.dev", slug: "fotografcilik", type: SkillType.TEACH, level: SkillLevel.INTERMEDIATE },
+  ];
+
+  for (const item of userSkillsData) {
+    const userId = users[item.email].id;
+    const skillId = skills[item.slug].id;
+    await prisma.userSkill.upsert({
+      where: {
+        userId_skillId_type: {
+          userId,
+          skillId,
+          type: item.type,
+        },
+      },
+      update: { level: item.level },
+      create: {
+        userId,
+        skillId,
+        type: item.type,
+        level: item.level,
+      },
+    });
+  }
+
+  const matchesData = [
+    {
+      requester: "ayse@skillswap.dev",
+      receiver: "mert@skillswap.dev",
+      status: MatchStatus.ACCEPTED,
+      score: 2,
+      note: "Merhaba Mert, Python karşılığında İngilizce konuşma pratiği yapabilir miyiz?",
+      skills: [
+        { slug: "python", taughtBy: MatchSide.REQUESTER },
+        { slug: "ingilizce-konusma", taughtBy: MatchSide.RECEIVER },
+      ],
+      messages: [
+        { sender: "ayse@skillswap.dev", content: "Merhaba Mert! Eşleşmemiz harika oldu, bu hafta sonu başlayalım mı?", read: true },
+        { sender: "mert@skillswap.dev", content: "Selam Ayşe, kesinlikle! Cumartesi öğleden sonra bana çok uygun.", read: false },
+      ],
+    },
+    {
+      requester: "can@skillswap.dev",
+      receiver: "zeynep@skillswap.dev",
+      status: MatchStatus.ACCEPTED,
+      score: 2,
+      note: "Gitar karşılığında Figma ve arayüz tasarımı çalışabilir miyiz?",
+      skills: [
+        { slug: "gitar", taughtBy: MatchSide.REQUESTER },
+        { slug: "ui-ux-tasarim", taughtBy: MatchSide.RECEIVER },
+      ],
+      messages: [
+        { sender: "zeynep@skillswap.dev", content: "Can merhaba, gitar için sabırsızlanıyorum. Salı akşamı uygun musun?", read: true },
+        { sender: "can@skillswap.dev", content: "Uygunum Zeynep. İlk derste temel akorlarla başlarız.", read: true },
+      ],
+    },
+    {
+      requester: "elif@skillswap.dev",
+      receiver: "ayse@skillswap.dev",
+      status: MatchStatus.ACCEPTED,
+      score: 2,
+      note: "İngilizce konuşma karşılığında Python temellerini öğrenmek istiyorum.",
+      skills: [
+        { slug: "ingilizce-konusma", taughtBy: MatchSide.REQUESTER },
+        { slug: "python", taughtBy: MatchSide.RECEIVER },
+      ],
+      messages: [
+        { sender: "elif@skillswap.dev", content: "Ayşe, ilk Python oturumunda değişkenler ve döngülerle başlayabilir miyiz?", read: true },
+        { sender: "ayse@skillswap.dev", content: "Olur Elif. Karşılığında 20 dakika İngilizce konuşma pratiği yapalım.", read: false },
+      ],
+    },
+    {
+      requester: "ece@skillswap.dev",
+      receiver: "mert@skillswap.dev",
+      status: MatchStatus.ACCEPTED,
+      score: 1,
+      note: "Piyano karşılığında akademik yazım desteği alabilir miyim?",
+      skills: [
+        { slug: "piyano", taughtBy: MatchSide.REQUESTER },
+        { slug: "akademik-yazim", taughtBy: MatchSide.RECEIVER },
+      ],
+      messages: [
+        { sender: "ece@skillswap.dev", content: "Mert hocam, makale giriş paragrafımı birlikte gözden geçirebilir miyiz?", read: false },
+      ],
+    },
+    {
+      requester: "deniz@skillswap.dev",
+      receiver: "selin@skillswap.dev",
+      status: MatchStatus.PENDING,
+      score: 1,
+      note: "Yoga karşılığında fotoğrafçılıkta kompozisyon çalışmak isterim.",
+      skills: [
+        { slug: "yoga", taughtBy: MatchSide.REQUESTER },
+        { slug: "fotografcilik", taughtBy: MatchSide.RECEIVER },
+      ],
+    },
+    {
+      requester: "burak@skillswap.dev",
+      receiver: "melis@skillswap.dev",
+      status: MatchStatus.PENDING,
+      score: 0,
+      note: "Git ve SQL öğretebilirim, karşılığında Almanca pratik yapmak istiyorum.",
+      skills: [{ slug: "git", taughtBy: MatchSide.REQUESTER }],
+    },
+    {
+      requester: "emre@skillswap.dev",
+      receiver: "oguzhan@skillswap.dev",
+      status: MatchStatus.PENDING,
+      score: 2,
+      note: "İstatistik karşılığında sunum pratiği yapabilir miyiz?",
+      skills: [
+        { slug: "istatistik", taughtBy: MatchSide.REQUESTER },
+        { slug: "topluluk-onunde-konusma", taughtBy: MatchSide.RECEIVER },
+      ],
+    },
+    {
+      requester: "irem@skillswap.dev",
+      receiver: "derya@skillswap.dev",
+      status: MatchStatus.REJECTED,
+      score: 0,
+      note: "Yemek tarifleri karşılığında şan dersi alabilir miyim?",
+      skills: [{ slug: "yemek-pisirme", taughtBy: MatchSide.REQUESTER }],
+    },
+    {
+      requester: "kerem@skillswap.dev",
+      receiver: "can@skillswap.dev",
+      status: MatchStatus.PENDING,
+      score: 2,
+      note: "Yüzme öğretebilirim, senden gitar öğrenmek istiyorum.",
+      skills: [
+        { slug: "yuzme", taughtBy: MatchSide.REQUESTER },
+        { slug: "gitar", taughtBy: MatchSide.RECEIVER },
+      ],
+    },
+  ];
+
+  for (const item of matchesData) {
+    const requester = users[item.requester];
+    const receiver = users[item.receiver];
+    const match = await prisma.match.upsert({
+      where: {
+        requesterId_receiverId: {
+          requesterId: requester.id,
+          receiverId: receiver.id,
+        },
+      },
+      update: {
+        status: item.status,
+        score: item.score,
+        note: item.note,
+      },
+      create: {
+        requesterId: requester.id,
+        receiverId: receiver.id,
+        status: item.status,
+        score: item.score,
+        note: item.note,
+      },
+    });
+
+    await prisma.matchSkill.createMany({
+      data: item.skills.map((skill) => ({
+        matchId: match.id,
+        skillId: skills[skill.slug].id,
+        taughtBy: skill.taughtBy,
+      })),
+      skipDuplicates: true,
+    });
+
+    if (item.status === MatchStatus.ACCEPTED) {
+      await ensureConversation(
+        match,
+        (item.messages ?? []).map((message) => ({
+          senderId: users[message.sender].id,
+          content: message.content,
+          read: message.read,
+        }))
+      );
+    }
   }
 
   console.log("Seed verileri başarıyla yüklendi.");

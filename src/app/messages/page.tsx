@@ -6,13 +6,7 @@ import { auth } from "@/auth";
 import { ConversationList } from "@/components/messages/conversation-list";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { listConversations } from "@/lib/messages";
 import { getUnreadNotificationCount } from "@/lib/notifications";
 import { CONVERSATIONS_DEFAULT_LIMIT } from "@/lib/validations/message";
@@ -64,19 +58,12 @@ export default async function MessagesPage() {
         {page.items.length > 0 ? (
           <ConversationList initialPage={page} />
         ) : (
-          <Card className="border-dashed">
-            <CardHeader className="items-center text-center">
-              <CardTitle className="text-base">Henüz bir konuşman yok</CardTitle>
-              <CardDescription className="max-w-md">
-                Bir takas isteği kabul edildiğinde o kişiyle burada mesajlaşabilirsin.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex justify-center">
-              <Button asChild size="sm">
-                <Link href="/matches?status=ACCEPTED">Eşleşmelerime git</Link>
-              </Button>
-            </CardContent>
-          </Card>
+          <EmptyState
+            title="Henüz bir konuşman yok"
+            description="Bir takas isteği kabul edildiğinde o kişiyle burada mesajlaşabilirsin."
+            actionHref="/matches?status=ACCEPTED"
+            actionLabel="Eşleşmelerime git"
+          />
         )}
       </main>
     </div>

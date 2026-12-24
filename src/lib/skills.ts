@@ -167,3 +167,82 @@ export async function getUserSkillsPage(
     },
   };
 }
+
+const featuredSkillSelect = {
+  id: true,
+  name: true,
+  slug: true,
+  category: true,
+  description: true,
+  _count: { select: { userSkills: true } },
+} satisfies Prisma.SkillSelect;
+
+export type FeaturedSkillDto = Prisma.SkillGetPayload<{
+  select: typeof featuredSkillSelect;
+}>;
+
+export async function getFeaturedSkills(limit = 6): Promise<FeaturedSkillDto[]> {
+  return prisma.skill.findMany({
+    take: limit,
+    orderBy: [{ userSkills: { _count: "desc" } }, { name: "asc" }],
+    select: featuredSkillSelect,
+  });
+}
+
+export async function getSkillCategoryStats() {
+  const rows = await prisma.skill.groupBy({
+    by: ["category"],
+    _count: { _all: true },
+  });
+
+  return rows
+    .map((row) => ({
+      category: row.category,
+      skillCount: row._count._all,
+    }))
+    .sort((a, b) => b.skillCount - a.skillCount || a.category.localeCompare(b.category, "tr-TR"));
+}
+
+export async function getRecommendedSkills(userId: string, limit = 6) {
+  const owned = await prisma.userSkill.findMany({
+    where: { userId },
+    select: {
+      skillId: true,
+      type: true,
+      skill: { select: { category: true } },
+    },
+  });
+
+  const ownedIds = owned.map((item) => item.skillId);
+  const preferredCategories = Array.from(
+    new Set(
+      owned
+        .filter((item) => item.type === "LEARN")
+        .map((item) => item.skill.category)
+    )
+  );
+
+  const preferred = await prisma.skill.findMany({
+    where: {
+      ...(ownedIds.length > 0 ? { id: { notIn: ownedIds } } : {}),
+      ...(preferredCategories.length > 0
+        ? { category: { in: preferredCategories } }
+        : {}),
+    },
+    take: limit,
+    orderBy: [{ userSkills: { _count: "desc" } }, { name: "asc" }],
+    select: featuredSkillSelect,
+  });
+
+  if (preferred.length >= limit) return preferred;
+
+  const excludedIds = [...ownedIds, ...preferred.map((skill) => skill.id)];
+  const extra = await prisma.skill.findMany({
+    where: excludedIds.length > 0 ? { id: { notIn: excludedIds } } : {},
+    take: limit - preferred.length,
+    orderBy: [{ userSkills: { _count: "desc" } }, { name: "asc" }],
+    select: featuredSkillSelect,
+  });
+
+  return [...preferred, ...extra];
+}
