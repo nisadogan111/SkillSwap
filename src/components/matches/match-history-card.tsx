@@ -8,6 +8,7 @@ import {
   MATCH_STATUS_META,
   MatchStatusBadge,
 } from "@/components/matches/match-status-badge";
+import { OpenConversationButton } from "@/components/messages/open-conversation-button";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -135,9 +136,12 @@ export function MatchHistoryCard({
                   : "Bu isteği geri çektin."}
           </p>
         )}
-        <Button asChild variant="ghost" size="sm">
-          <Link href={`/users/${otherUser.id}`}>Profili gör</Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {status === "ACCEPTED" ? <OpenConversationButton matchId={match.id} /> : null}
+          <Button asChild variant="ghost" size="sm">
+            <Link href={`/users/${otherUser.id}`}>Profili gör</Link>
+          </Button>
+        </div>
       </div>
     </article>
   );

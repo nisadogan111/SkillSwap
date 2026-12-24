@@ -1,8 +1,9 @@
 import { z } from "zod";
 
+import { MESSAGE_MAX_LENGTH } from "@/lib/message-limits";
 import { CURSOR_MAX_LENGTH, decodeCursor } from "@/lib/pagination";
 
-export const MESSAGE_MAX_LENGTH = 2000;
+export { MESSAGE_MAX_LENGTH };
 // Temizleme öncesi üst sınır: aşırı büyük gövdeler regex'lere hiç girmeden reddedilir.
 const MESSAGE_RAW_MAX_LENGTH = MESSAGE_MAX_LENGTH * 4;
 

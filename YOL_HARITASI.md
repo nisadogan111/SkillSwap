@@ -27,7 +27,7 @@
 - [x] Faz 11: Eşleşme Algoritması -> faz-11.md
 - [x] Faz 12: Eşleşme Kabul/Red -> faz-12.md
 - [x] Faz 13: Mesajlaşma Altyapısı -> faz-13.md
-- [ ] Faz 14: Sohbet Arayüzü -> faz-14.md
+- [x] Faz 14: Sohbet Arayüzü -> faz-14.md
 - [ ] Faz 15: Test ve Güvenlik -> faz-15.md
 - [ ] Faz 16: Deploy ve Canlıya Alma -> faz-16.md
 

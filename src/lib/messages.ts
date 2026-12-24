@@ -81,10 +81,13 @@ export type ConversationsPage = {
 
 // items her zaman eskiden yeniye sıralıdır (sohbet ekranındaki gösterim sırası).
 // nextCursor: daha eski sayfa için ?cursor= · newestCursor: yeni mesaj yoklaması için ?after=
+// peerReadUntil: karşı tarafın okuduğu en yeni (izleyiciye ait) mesajın zamanı. Okuma toplu
+// yapıldığı için bu zamana kadar gönderilen tüm mesajlar okunmuştur.
 export type MessagesPage = {
   items: MessageItem[];
   nextCursor: string | null;
   newestCursor: string | null;
+  peerReadUntil: string | null;
 };
 
 function toConversationItem(
@@ -305,26 +308,33 @@ export async function listMessages(
   if (!conversation) return null;
 
   if (after) {
-    const rows = await prisma.message.findMany({
-      where: { conversationId, ...newerThan(after) },
-      select: messageSelect,
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      take: limit,
-    });
+    const [rows, peerReadUntil] = await Promise.all([
+      prisma.message.findMany({
+        where: { conversationId, ...newerThan(after) },
+        select: messageSelect,
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        take: limit,
+      }),
+      getPeerReadUntil(conversationId, userId),
+    ]);
     const newest = rows[rows.length - 1];
     return {
       items: rows.map((row) => toMessageItem(row, userId)),
       nextCursor: null,
       newestCursor: newest ? messageCursor(newest) : encodeCursor(after),
+      peerReadUntil,
     };
   }
 
-  const rows = await prisma.message.findMany({
-    where: { conversationId, ...(cursor ? olderThan(cursor) : {}) },
-    select: messageSelect,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: limit + 1,
-  });
+  const [rows, peerReadUntil] = await Promise.all([
+    prisma.message.findMany({
+      where: { conversationId, ...(cursor ? olderThan(cursor) : {}) },
+      select: messageSelect,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: limit + 1,
+    }),
+    getPeerReadUntil(conversationId, userId),
+  ]);
 
   const hasMore = rows.length > limit;
   const page = (hasMore ? rows.slice(0, limit) : rows).reverse();
@@ -333,7 +343,18 @@ export async function listMessages(
     items: page.map((row) => toMessageItem(row, userId)),
     nextCursor: hasMore ? messageCursor(page[0]) : null,
     newestCursor: page.length > 0 ? messageCursor(page[page.length - 1]) : null,
+    peerReadUntil,
   };
+}
+
+// Message_conversationId_createdAt_id_idx üzerinde geriye doğru tarama; ilk eşleşmede durur.
+async function getPeerReadUntil(conversationId: string, userId: string) {
+  const row = await prisma.message.findFirst({
+    where: { conversationId, senderId: userId, readAt: { not: null } },
+    select: { createdAt: true },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  });
+  return row?.createdAt.toISOString() ?? null;
 }
 
 function olderThan(cursor: KeysetCursor): Prisma.MessageWhereInput {

@@ -25,13 +25,13 @@ const MESSAGES: Record<NotificationType, (actor: string) => string> = {
   NEW_MESSAGE: (actor) => `${actor} sana yeni mesaj gönderdi.`,
 };
 
-const TARGETS: Record<NotificationType, string> = {
-  MATCH_REQUEST: "/matches?direction=received",
-  MATCH_ACCEPTED: "/matches?direction=sent",
-  MATCH_REJECTED: "/matches?direction=sent",
-  MATCH_CANCELLED: "/matches?direction=received",
-  // Sohbet ekranı olmadan kabul edilmiş eşleşmeler listesine yönlendirilir.
-  NEW_MESSAGE: "/matches?status=ACCEPTED",
+const TARGETS: Record<NotificationType, (item: NotificationItem) => string> = {
+  MATCH_REQUEST: () => "/matches?direction=received",
+  MATCH_ACCEPTED: () => "/matches?direction=sent",
+  MATCH_REJECTED: () => "/matches?direction=sent",
+  MATCH_CANCELLED: () => "/matches?direction=received",
+  NEW_MESSAGE: (item) =>
+    item.conversationId ? `/messages/${item.conversationId}` : "/messages",
 };
 
 const relativeFormatter = new Intl.RelativeTimeFormat("tr-TR", { numeric: "auto" });
@@ -276,7 +276,7 @@ export function NotificationBell({ initialUnreadCount }: { initialUnreadCount: n
                   return (
                     <li key={item.id}>
                       <Link
-                        href={TARGETS[item.type]}
+                        href={TARGETS[item.type](item)}
                         onClick={() => handleItemClick(item)}
                         className={cn(
                           "flex items-start gap-3 px-4 py-3 text-sm transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none",

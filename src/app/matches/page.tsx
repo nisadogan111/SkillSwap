@@ -18,6 +18,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getMatchHistory, getMatchStatusCounts } from "@/lib/matches";
+import { getUnreadMessageCount } from "@/lib/messages";
 import { getUnreadNotificationCount } from "@/lib/notifications";
 import { matchHistoryQuerySchema } from "@/lib/validations/match";
 
@@ -47,10 +48,11 @@ export default async function MatchesPage({ searchParams }: PageProps) {
     direction: firstValue(searchParams.direction),
   });
 
-  const [page, counts, unreadCount] = await Promise.all([
+  const [page, counts, unreadCount, unreadMessages] = await Promise.all([
     getMatchHistory(userId, { status, direction, limit }),
     getMatchStatusCounts(userId),
     getUnreadNotificationCount(userId),
+    getUnreadMessageCount(userId),
   ]);
 
   const filterQuery = new URLSearchParams({
@@ -67,6 +69,19 @@ export default async function MatchesPage({ searchParams }: PageProps) {
         </Link>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <NotificationBell initialUnreadCount={unreadCount} />
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/messages">
+              Mesajlar
+              {unreadMessages > 0 ? (
+                <span
+                  className="ml-1.5 rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground"
+                  aria-label={`${unreadMessages} okunmamış mesaj`}
+                >
+                  {unreadMessages > 99 ? "99+" : unreadMessages}
+                </span>
+              ) : null}
+            </Link>
+          </Button>
           <Button asChild variant="ghost" size="sm">
             <Link href="/skills">Becerilerim</Link>
           </Button>

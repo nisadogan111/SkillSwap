@@ -12,6 +12,7 @@ import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
 import { logoutUser } from "@/lib/actions/auth";
 import { getIncomingPendingCount } from "@/lib/matches";
+import { getUnreadMessageCount } from "@/lib/messages";
 import { getUnreadNotificationCount } from "@/lib/notifications";
 
 export const metadata: Metadata = {
@@ -26,9 +27,10 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  const [unreadCount, incomingPending] = await Promise.all([
+  const [unreadCount, incomingPending, unreadMessages] = await Promise.all([
     getUnreadNotificationCount(session.user.id),
     getIncomingPendingCount(session.user.id),
+    getUnreadMessageCount(session.user.id),
   ]);
 
   return (
@@ -48,6 +50,19 @@ export default async function DashboardPage() {
                   aria-label={`${incomingPending} bekleyen istek`}
                 >
                   {incomingPending}
+                </span>
+              ) : null}
+            </Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/messages">
+              Mesajlar
+              {unreadMessages > 0 ? (
+                <span
+                  className="ml-1.5 rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground"
+                  aria-label={`${unreadMessages} okunmamış mesaj`}
+                >
+                  {unreadMessages > 99 ? "99+" : unreadMessages}
                 </span>
               ) : null}
             </Link>
