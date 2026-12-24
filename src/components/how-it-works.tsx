@@ -1,4 +1,5 @@
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { InteractiveCard } from "@/components/y2k/interactive-card";
 
 const steps = [
   {
@@ -28,13 +29,15 @@ export function HowItWorks() {
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         {steps.map((step, index) => (
-          <Card key={step.title} className="hover:-translate-y-0.5 hover:shadow-soft">
-            <CardHeader>
-              <p className="text-sm font-medium text-primary">0{index + 1}</p>
-              <CardTitle>{step.title}</CardTitle>
-              <CardDescription>{step.description}</CardDescription>
-            </CardHeader>
-          </Card>
+          <InteractiveCard key={step.title}>
+            <Card>
+              <CardHeader>
+                <p className="text-sm font-medium text-primary">0{index + 1}</p>
+                <CardTitle>{step.title}</CardTitle>
+                <CardDescription>{step.description}</CardDescription>
+              </CardHeader>
+            </Card>
+          </InteractiveCard>
         ))}
       </div>
     </section>

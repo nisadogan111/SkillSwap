@@ -28,6 +28,7 @@ import {
   type SkillTypeValue,
 } from "@/lib/skill-options";
 import { cn } from "@/lib/utils";
+import { celebrateSuccess } from "@/lib/celebrate";
 import {
   createSkillSchema,
   createUserSkillSchema,
@@ -183,6 +184,7 @@ export function AddSkillForm() {
         return;
       }
 
+      celebrateSuccess();
       toast({
         title: `"${skill.name}" eklendi`,
         description: `Etiket: ${SKILL_TYPE_LABELS[type]} · Seviye: ${SKILL_LEVEL_LABELS[level]}`,

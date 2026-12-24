@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Outfit, Syne } from "next/font/google";
 
 import { ToastProvider } from "@/components/ui/toast";
+import { AtmosphereBackground } from "@/components/y2k/atmosphere-background";
 import { getSiteUrl } from "@/lib/site-url";
 
 import "./globals.css";
@@ -52,7 +53,10 @@ export default function RootLayout({
       <body
         className={`${outfit.variable} ${syne.variable} min-h-screen overflow-x-hidden font-sans text-foreground antialiased`}
       >
-        <ToastProvider>{children}</ToastProvider>
+        <AtmosphereBackground />
+        <div className="relative z-10">
+          <ToastProvider>{children}</ToastProvider>
+        </div>
       </body>
     </html>
   );

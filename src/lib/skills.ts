@@ -189,6 +189,16 @@ export async function getFeaturedSkills(limit = 6): Promise<FeaturedSkillDto[]> 
   });
 }
 
+export async function getCommunityStats() {
+  const [users, skills, matches] = await Promise.all([
+    prisma.user.count(),
+    prisma.skill.count(),
+    prisma.match.count({ where: { status: "ACCEPTED" } }),
+  ]);
+
+  return { users, skills, matches };
+}
+
 export async function getSkillCategoryStats() {
   const rows = await prisma.skill.groupBy({
     by: ["category"],

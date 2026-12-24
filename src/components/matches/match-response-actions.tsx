@@ -7,6 +7,7 @@ import type { MatchSide, MatchStatus } from "@prisma/client";
 import { requestNotificationsRefresh } from "@/components/notifications/notification-events";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
+import { celebrateSuccess } from "@/lib/celebrate";
 import type { MatchAction } from "@/lib/validations/match";
 
 type MatchResponseActionsProps = {
@@ -64,6 +65,7 @@ export function MatchResponseActions({
       }
 
       if (action === "ACCEPT") {
+        celebrateSuccess();
         toast({
           title: "Takas isteği kabul edildi",
           description: `${otherUserName} ile artık eşleştiniz. Kendisine bildirim gönderildi.`,

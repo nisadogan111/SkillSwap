@@ -56,10 +56,10 @@ export function MessageBubble({
   return (
     <div
       className={cn(
-        "group relative max-w-[85%] rounded-2xl px-3.5 py-2 text-sm shadow-sm sm:max-w-[70%]",
+        "message-bubble group relative max-w-[85%] rounded-2xl px-3.5 py-2 text-sm shadow-sm sm:max-w-[70%]",
         isMine
-          ? "bg-primary text-primary-foreground shadow-glow"
-          : "glass-panel text-foreground",
+          ? "bg-primary/90 text-primary-foreground shadow-glow backdrop-blur-md"
+          : "glass-panel chrome-edge text-foreground",
         isMine && !isFirstInGroup && "rounded-tr-md",
         isMine && !isLastInGroup && "rounded-br-md",
         isMine && isLastInGroup && "rounded-br-sm",

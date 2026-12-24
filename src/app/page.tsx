@@ -14,9 +14,18 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { AnimatedNumber } from "@/components/y2k/animated-number";
+import { FloatingPills } from "@/components/y2k/floating-pills";
+import { HeroPreviewCard } from "@/components/y2k/hero-preview-card";
+import { InteractiveCard } from "@/components/y2k/interactive-card";
+import { SkillMarquee } from "@/components/y2k/skill-marquee";
 import { Sparkles } from "@/components/y2k/sparkles";
 import { SKILL_CATEGORIES } from "@/lib/skill-options";
-import { getFeaturedSkills, getSkillCategoryStats } from "@/lib/skills";
+import {
+  getCommunityStats,
+  getFeaturedSkills,
+  getSkillCategoryStats,
+} from "@/lib/skills";
 
 const CATEGORY_HINTS: Record<string, string> = {
   Yazılım: "Kod, veri ve ürün geliştirme",
@@ -30,16 +39,20 @@ const CATEGORY_HINTS: Record<string, string> = {
   Diğer: "Günlük yaşam becerileri",
 };
 
+const HERO_PILLS = ["Python", "İngilizce", "Gitar", "Tasarım"];
+
 export default async function HomePage() {
   const session = await auth();
 
   let featuredSkills: Awaited<ReturnType<typeof getFeaturedSkills>> = [];
   let categoryStats: Awaited<ReturnType<typeof getSkillCategoryStats>> = [];
+  let communityStats = { users: 0, skills: 0, matches: 0 };
 
   try {
-    [featuredSkills, categoryStats] = await Promise.all([
+    [featuredSkills, categoryStats, communityStats] = await Promise.all([
       getFeaturedSkills(6),
       getSkillCategoryStats(),
+      getCommunityStats(),
     ]);
   } catch {
     featuredSkills = [];
@@ -56,35 +69,89 @@ export default async function HomePage() {
         <SiteHeader isAuthenticated={Boolean(session?.user)} />
 
         <main className="flex flex-1 flex-col gap-16 py-10 sm:py-16">
-          <section className="hero-panel chrome-edge px-5 py-10 sm:px-10 sm:py-14">
+          <section className="hero-panel chrome-edge px-5 py-12 sm:px-10 sm:py-16">
             <div className="hero-grid pointer-events-none absolute inset-0 opacity-70" />
             <Sparkles />
-            <div className="relative max-w-2xl space-y-5">
-              <Badge variant="secondary">Beceri takas platformu</Badge>
-              <h1 className="font-display text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
-                Bildiğin beceriyi paylaş, öğrenmek istediğini takas et.
-              </h1>
-              <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-                SkillSwap, insanların birbirine para ödemeden beceri öğrettiği bir
-                platformdur. Profilini oluştur, becerilerini ekle ve sana uygun
-                kişilerle eşleş.
-              </p>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                {session?.user ? (
-                  <Button size="lg" asChild>
-                    <Link href="/dashboard">Panele git</Link>
+            <FloatingPills />
+            <div className="relative grid items-center gap-8 pt-4 lg:grid-cols-[1.15fr_0.85fr] lg:pt-8">
+              <div className="max-w-2xl space-y-5">
+                <Badge variant="secondary">Beceri takas platformu</Badge>
+                <h1 className="font-display text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
+                  Bildiğin beceriyi paylaş, öğrenmek istediğini takas et.
+                </h1>
+                <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
+                  SkillSwap, insanların birbirine para ödemeden beceri öğrettiği bir
+                  platformdur. Profilini oluştur, becerilerini ekle ve sana uygun
+                  kişilerle eşleş.
+                </p>
+                <div className="flex flex-wrap gap-2 lg:hidden">
+                  {HERO_PILLS.map((pill) => (
+                    <span
+                      key={pill}
+                      className="rounded-full border border-white/45 bg-card/70 px-3 py-1 text-xs font-semibold shadow-glow backdrop-blur-md"
+                    >
+                      {pill}
+                    </span>
+                  ))}
+                </div>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  {session?.user ? (
+                    <Button size="lg" asChild>
+                      <Link href="/dashboard">Panele git</Link>
+                    </Button>
+                  ) : (
+                    <Button size="lg" asChild>
+                      <Link href="/register">Hemen başla</Link>
+                    </Button>
+                  )}
+                  <Button size="lg" variant="outline" asChild>
+                    <Link href={session?.user ? "/skills/new" : "/login"}>
+                      {session?.user ? "Beceri ekle" : "Giriş yap"}
+                    </Link>
                   </Button>
-                ) : (
-                  <Button size="lg" asChild>
-                    <Link href="/register">Hemen başla</Link>
-                  </Button>
-                )}
-                <Button size="lg" variant="outline" asChild>
-                  <Link href={session?.user ? "/skills/new" : "/login"}>
-                    {session?.user ? "Beceri ekle" : "Giriş yap"}
-                  </Link>
-                </Button>
+                </div>
               </div>
+              <HeroPreviewCard />
+            </div>
+          </section>
+
+          <SkillMarquee />
+
+          <section aria-labelledby="topluluk-ozeti" className="space-y-3">
+            <h2 id="topluluk-ozeti" className="sr-only">
+              Topluluk özeti
+            </h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <InteractiveCard>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Üye</CardDescription>
+                  <CardTitle className="text-3xl">
+                    <AnimatedNumber value={communityStats.users} />
+                  </CardTitle>
+                </CardHeader>
+              </Card>
+            </InteractiveCard>
+            <InteractiveCard>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Beceri</CardDescription>
+                  <CardTitle className="text-3xl">
+                    <AnimatedNumber value={communityStats.skills} />
+                  </CardTitle>
+                </CardHeader>
+              </Card>
+            </InteractiveCard>
+            <InteractiveCard>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Tamamlanan takas</CardDescription>
+                  <CardTitle className="text-3xl">
+                    <AnimatedNumber value={communityStats.matches} />
+                  </CardTitle>
+                </CardHeader>
+              </Card>
+            </InteractiveCard>
             </div>
           </section>
 
@@ -101,22 +168,21 @@ export default async function HomePage() {
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {SKILL_CATEGORIES.map((category) => (
-                <Card
-                  key={category}
-                  className="hover:-translate-y-0.5 hover:border-primary/30"
-                >
-                  <CardHeader className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <CardTitle className="text-base">{category}</CardTitle>
-                      <Badge variant="outline">
-                        {categoryCount.get(category) ?? 0} beceri
-                      </Badge>
-                    </div>
-                    <CardDescription>
-                      {CATEGORY_HINTS[category] ?? "Topluluktan yeni beceriler"}
-                    </CardDescription>
-                  </CardHeader>
-                </Card>
+                <InteractiveCard key={category}>
+                  <Card>
+                    <CardHeader className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <CardTitle className="text-base">{category}</CardTitle>
+                        <Badge variant="outline" className="badge-sparkle">
+                          {categoryCount.get(category) ?? 0} beceri
+                        </Badge>
+                      </div>
+                      <CardDescription>
+                        {CATEGORY_HINTS[category] ?? "Topluluktan yeni beceriler"}
+                      </CardDescription>
+                    </CardHeader>
+                  </Card>
+                </InteractiveCard>
               ))}
             </div>
           </section>
@@ -141,27 +207,28 @@ export default async function HomePage() {
             {featuredSkills.length > 0 ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {featuredSkills.map((skill) => (
-                  <Card
-                    key={skill.id}
-                    className="flex h-full flex-col hover:-translate-y-0.5 hover:border-primary/30"
-                  >
-                    <CardHeader className="space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <CardTitle className="text-base leading-snug">
-                          {skill.name}
-                        </CardTitle>
-                        <Badge variant="secondary">{skill.category}</Badge>
-                      </div>
-                      <CardDescription className="line-clamp-3">
-                        {skill.description ?? "Toplulukta paylaşılan bir beceri."}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="mt-auto">
-                      <p className="text-sm text-muted-foreground">
-                        {skill._count.userSkills} kişi bu beceriyi listesine ekledi
-                      </p>
-                    </CardContent>
-                  </Card>
+                  <InteractiveCard key={skill.id}>
+                    <Card className="flex h-full flex-col">
+                      <CardHeader className="space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <CardTitle className="text-base leading-snug">
+                            {skill.name}
+                          </CardTitle>
+                          <Badge variant="secondary" className="badge-sparkle">
+                            {skill.category}
+                          </Badge>
+                        </div>
+                        <CardDescription className="line-clamp-3">
+                          {skill.description ?? "Toplulukta paylaşılan bir beceri."}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="mt-auto">
+                        <p className="text-sm text-muted-foreground">
+                          {skill._count.userSkills} kişi bu beceriyi listesine ekledi
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </InteractiveCard>
                 ))}
               </div>
             ) : (

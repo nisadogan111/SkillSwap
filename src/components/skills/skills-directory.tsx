@@ -24,6 +24,8 @@ import {
   type SkillLevelValue,
   type SkillTypeValue,
 } from "@/lib/skill-options";
+import { AnimatedNumber } from "@/components/y2k/animated-number";
+import { InteractiveCard } from "@/components/y2k/interactive-card";
 import { buildSkillsHref, type SkillsListParams } from "@/lib/skills-url";
 import { cn } from "@/lib/utils";
 
@@ -120,24 +122,36 @@ export function SkillsDirectory({
     <div className="flex flex-col gap-6">
       {/* Özet kartları */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Toplam beceri</CardDescription>
-            <CardTitle className="text-2xl">{summary.totalAll}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>{SKILL_TYPE_LABELS.TEACH}</CardDescription>
-            <CardTitle className="text-2xl">{summary.teachCount}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>{SKILL_TYPE_LABELS.LEARN}</CardDescription>
-            <CardTitle className="text-2xl">{summary.learnCount}</CardTitle>
-          </CardHeader>
-        </Card>
+        <InteractiveCard>
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription>Toplam beceri</CardDescription>
+              <CardTitle className="text-2xl">
+                <AnimatedNumber value={summary.totalAll} />
+              </CardTitle>
+            </CardHeader>
+          </Card>
+        </InteractiveCard>
+        <InteractiveCard>
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription>{SKILL_TYPE_LABELS.TEACH}</CardDescription>
+              <CardTitle className="text-2xl">
+                <AnimatedNumber value={summary.teachCount} />
+              </CardTitle>
+            </CardHeader>
+          </Card>
+        </InteractiveCard>
+        <InteractiveCard>
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription>{SKILL_TYPE_LABELS.LEARN}</CardDescription>
+              <CardTitle className="text-2xl">
+                <AnimatedNumber value={summary.learnCount} />
+              </CardTitle>
+            </CardHeader>
+          </Card>
+        </InteractiveCard>
       </div>
 
       <SkillsFilterPanel
@@ -185,39 +199,45 @@ export function SkillsDirectory({
                   >
                     {category}
                   </h2>
-                  <Badge variant="outline">{categoryItems.length} beceri</Badge>
+                  <Badge variant="outline" className="badge-sparkle">
+                    {categoryItems.length} beceri
+                  </Badge>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {categoryItems.map((item) => (
-                    <Link
-                      key={item.id}
-                      href={`/skills/${item.id}`}
-                      className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <Card className="flex h-full flex-col justify-between transition-shadow group-hover:shadow-md">
-                        <CardHeader className="space-y-2 pb-3">
-                          <div className="flex items-start justify-between gap-2">
-                            <CardTitle className="text-base leading-snug group-hover:underline">
-                              {item.skill.name}
-                            </CardTitle>
-                          </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            <SkillTypeBadge type={item.type} />
-                            <Badge variant="secondary">
-                              {SKILL_LEVEL_LABELS[item.level]}
-                            </Badge>
-                          </div>
-                        </CardHeader>
-                        {(item.notes || item.skill.description) ? (
-                          <CardContent className="pt-0">
-                            <p className="line-clamp-3 text-sm text-muted-foreground">
-                              {item.notes ?? item.skill.description}
-                            </p>
-                          </CardContent>
-                        ) : null}
-                      </Card>
-                    </Link>
+                    <InteractiveCard key={item.id}>
+                      <Link
+                        href={`/skills/${item.id}`}
+                        className="group relative block h-full overflow-hidden rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <Card className="flex h-full flex-col justify-between">
+                          <CardHeader className="space-y-2 pb-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <CardTitle className="text-base leading-snug group-hover:underline">
+                                {item.skill.name}
+                              </CardTitle>
+                              <Badge variant="outline" className="badge-sparkle">
+                                {item.skill.category}
+                              </Badge>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              <SkillTypeBadge type={item.type} />
+                              <Badge variant="secondary">
+                                {SKILL_LEVEL_LABELS[item.level]}
+                              </Badge>
+                            </div>
+                          </CardHeader>
+                          {(item.notes || item.skill.description) ? (
+                            <CardContent className="pt-0">
+                              <p className="line-clamp-3 text-sm text-muted-foreground">
+                                {item.notes ?? item.skill.description}
+                              </p>
+                            </CardContent>
+                          ) : null}
+                        </Card>
+                      </Link>
+                    </InteractiveCard>
                   ))}
                 </div>
               </section>

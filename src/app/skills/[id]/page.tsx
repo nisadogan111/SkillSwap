@@ -86,7 +86,9 @@ export default async function SkillDetailPage({ params }: PageProps) {
           <CardHeader className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <SkillTypeBadge type={detail.type} />
-              <Badge variant="outline">{detail.skill.category}</Badge>
+              <Badge variant="outline" className="badge-sparkle">
+                {detail.skill.category}
+              </Badge>
               <Badge variant="secondary">
                 {SKILL_LEVEL_LABELS[detail.level]}
               </Badge>

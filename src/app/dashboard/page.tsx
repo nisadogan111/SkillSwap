@@ -22,6 +22,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { AnimatedNumber } from "@/components/y2k/animated-number";
+import { CompatibilityRing } from "@/components/y2k/compatibility-ring";
+import { InteractiveCard } from "@/components/y2k/interactive-card";
 import { logoutUser } from "@/lib/actions/auth";
 import { getIncomingPendingCount, getMatchHistory, getMatchStatusCounts } from "@/lib/matches";
 import { getUnreadMessageCount } from "@/lib/messages";
@@ -128,24 +131,36 @@ export default async function DashboardPage() {
             Özet istatistikler
           </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardDescription>Becerilerim</CardDescription>
-                <CardTitle className="text-3xl">{skillCount}</CardTitle>
-              </CardHeader>
-            </Card>
-            <Card>
-              <CardHeader className="pb-2">
-                <CardDescription>Eşleşmeler</CardDescription>
-                <CardTitle className="text-3xl">{matchCounts.total}</CardTitle>
-              </CardHeader>
-            </Card>
-            <Card>
-              <CardHeader className="pb-2">
-                <CardDescription>Okunmamış mesajlar</CardDescription>
-                <CardTitle className="text-3xl">{unreadMessages}</CardTitle>
-              </CardHeader>
-            </Card>
+            <InteractiveCard>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Becerilerim</CardDescription>
+                  <CardTitle className="text-3xl">
+                    <AnimatedNumber value={skillCount} />
+                  </CardTitle>
+                </CardHeader>
+              </Card>
+            </InteractiveCard>
+            <InteractiveCard>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Eşleşmeler</CardDescription>
+                  <CardTitle className="text-3xl">
+                    <AnimatedNumber value={matchCounts.total} />
+                  </CardTitle>
+                </CardHeader>
+              </Card>
+            </InteractiveCard>
+            <InteractiveCard>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Okunmamış mesajlar</CardDescription>
+                  <CardTitle className="text-3xl">
+                    <AnimatedNumber value={unreadMessages} />
+                  </CardTitle>
+                </CardHeader>
+              </Card>
+            </InteractiveCard>
           </div>
         </section>
 
@@ -187,26 +202,31 @@ export default async function DashboardPage() {
             <ul className="grid grid-cols-1 gap-3">
               {recentMatches.items.map((match) => (
                 <li key={match.id}>
-                  <Card className="hover:border-primary/30">
-                    <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <UserAvatar
-                          name={match.otherUser.name}
-                          avatarUrl={match.otherUser.avatarUrl}
-                          size={44}
-                        />
-                        <div className="min-w-0">
-                          <p className="truncate font-medium">{match.otherUser.name}</p>
-                          <p className="truncate text-sm text-muted-foreground">
-                            {match.theyTeachYou[0]?.name ??
-                              match.youTeachThem[0]?.name ??
-                              "Takas isteği"}
-                          </p>
+                  <InteractiveCard>
+                    <Card>
+                      <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <UserAvatar
+                            name={match.otherUser.name}
+                            avatarUrl={match.otherUser.avatarUrl}
+                            size={44}
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate font-medium">{match.otherUser.name}</p>
+                            <p className="truncate text-sm text-muted-foreground">
+                              {match.theyTeachYou[0]?.name ??
+                                match.youTeachThem[0]?.name ??
+                                "Takas isteği"}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                      <MatchStatusBadge status={match.status} />
-                    </CardContent>
-                  </Card>
+                        <div className="flex items-center gap-3">
+                          <CompatibilityRing score={match.score} size={48} />
+                          <MatchStatusBadge status={match.status} />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </InteractiveCard>
                 </li>
               ))}
             </ul>
@@ -235,22 +255,26 @@ export default async function DashboardPage() {
           {recommendedSkills.length > 0 ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {recommendedSkills.map((skill) => (
-                <Card key={skill.id} className="hover:-translate-y-0.5 hover:border-primary/30">
-                  <CardHeader className="space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <CardTitle className="text-base">{skill.name}</CardTitle>
-                      <Badge variant="secondary">{skill.category}</Badge>
-                    </div>
-                    <CardDescription className="line-clamp-2">
-                      {skill.description ?? "Profiline ekleyebileceğin bir beceri."}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Button asChild size="sm" variant="outline">
-                      <Link href="/skills/new">Listeye ekle</Link>
-                    </Button>
-                  </CardContent>
-                </Card>
+                <InteractiveCard key={skill.id}>
+                  <Card>
+                    <CardHeader className="space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <CardTitle className="text-base">{skill.name}</CardTitle>
+                        <Badge variant="secondary" className="badge-sparkle">
+                          {skill.category}
+                        </Badge>
+                      </div>
+                      <CardDescription className="line-clamp-2">
+                        {skill.description ?? "Profiline ekleyebileceğin bir beceri."}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Button asChild size="sm" variant="outline">
+                        <Link href="/skills/new">Listeye ekle</Link>
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </InteractiveCard>
               ))}
             </div>
           ) : (

@@ -12,6 +12,8 @@ import { OpenConversationButton } from "@/components/messages/open-conversation-
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CompatibilityRing } from "@/components/y2k/compatibility-ring";
+import { InteractiveCard } from "@/components/y2k/interactive-card";
 import type { MatchListItem } from "@/lib/matches";
 import { cn } from "@/lib/utils";
 
@@ -71,9 +73,10 @@ export function MatchHistoryCard({
   const isIncoming = viewerRole === "RECEIVER";
 
   return (
+    <InteractiveCard>
     <article
       className={cn(
-        "flex flex-col gap-4 rounded-xl border border-l-4 bg-card p-4 text-card-foreground shadow-sm transition-colors sm:p-5",
+        "glass-panel chrome-edge relative flex flex-col gap-4 overflow-hidden rounded-2xl border-l-4 p-4 text-card-foreground sm:p-5",
         MATCH_STATUS_META[status].accentClass
       )}
       aria-label={`${otherUser.name} ile takas isteği, durum: ${MATCH_STATUS_META[status].label}`}
@@ -99,7 +102,10 @@ export function MatchHistoryCard({
           </div>
           <p className="text-xs text-muted-foreground">{describeTimeline(match)}</p>
         </div>
-        <MatchStatusBadge status={status} />
+        <div className="flex shrink-0 items-center gap-2">
+          <CompatibilityRing score={match.score} size={48} />
+          <MatchStatusBadge status={status} />
+        </div>
       </div>
 
       {match.note ? (
@@ -144,5 +150,6 @@ export function MatchHistoryCard({
         </div>
       </div>
     </article>
+    </InteractiveCard>
   );
 }

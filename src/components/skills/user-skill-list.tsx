@@ -120,7 +120,9 @@ function UserSkillRow({ item }: { item: UserSkillItem }) {
         <p className="truncate font-medium">{item.skill.name}</p>
         <div className="flex flex-wrap gap-1.5">
           <SkillTypeBadge type={item.type} />
-          <Badge variant="outline">{item.skill.category}</Badge>
+          <Badge variant="outline" className="badge-sparkle">
+            {item.skill.category}
+          </Badge>
           <Badge variant="secondary">{SKILL_LEVEL_LABELS[item.level]}</Badge>
         </div>
         {item.notes ? (

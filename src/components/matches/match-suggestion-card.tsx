@@ -10,6 +10,8 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
+import { CompatibilityRing } from "@/components/y2k/compatibility-ring";
+import { InteractiveCard } from "@/components/y2k/interactive-card";
 import type { MatchSuggestion, MatchedSkill } from "@/lib/match-algorithm";
 import { SKILL_LEVEL_LABELS } from "@/lib/skill-options";
 
@@ -49,7 +51,8 @@ export function MatchSuggestionCard({ suggestion }: { suggestion: MatchSuggestio
   const { user, theyTeachYou, youTeachThem, score } = suggestion;
 
   return (
-    <Card className="flex w-full flex-col transition-shadow hover:shadow-md">
+    <InteractiveCard className="w-full">
+    <Card className="flex w-full flex-col">
       <CardHeader className="flex-row items-center gap-3 space-y-0 pb-4">
         <UserAvatar name={user.name} avatarUrl={user.avatarUrl} size={48} />
         <div className="min-w-0 flex-1">
@@ -63,9 +66,10 @@ export function MatchSuggestionCard({ suggestion }: { suggestion: MatchSuggestio
             <p className="truncate text-xs text-muted-foreground">{user.location}</p>
           ) : null}
         </div>
-        <Badge variant="secondary" className="shrink-0">
-          {score} ortak beceri
-        </Badge>
+        <div className="flex shrink-0 flex-col items-center gap-1">
+          <CompatibilityRing score={score} />
+          <span className="text-[11px] text-muted-foreground">{score} ortak beceri</span>
+        </div>
       </CardHeader>
 
       <CardContent className="flex-1 space-y-3">
@@ -91,5 +95,6 @@ export function MatchSuggestionCard({ suggestion }: { suggestion: MatchSuggestio
         </Button>
       </CardFooter>
     </Card>
+    </InteractiveCard>
   );
 }
