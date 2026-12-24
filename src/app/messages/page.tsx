@@ -29,9 +29,9 @@ export default async function MessagesPage() {
   ]);
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-8 px-4 py-6 sm:px-6">
+    <div className="page-shell gap-8">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
+        <Link href="/" className="font-display text-lg font-semibold tracking-tight">
           SkillSwap
         </Link>
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
@@ -47,7 +47,7 @@ export default async function MessagesPage() {
 
       <main className="flex flex-1 flex-col gap-6">
         <div className="space-y-1">
-          <h1 className="text-3xl font-semibold tracking-tight">Mesajlar</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight">Mesajlar</h1>
           <p className="text-sm text-muted-foreground">
             {page.unreadCount > 0
               ? `${page.unreadCount} okunmamış mesajın var.`

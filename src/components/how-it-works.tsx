@@ -22,7 +22,7 @@ export function HowItWorks() {
         <p className="text-sm font-medium uppercase tracking-wide text-primary">
           3 adımda başla
         </p>
-        <h2 id="nasil-calisir" className="text-2xl font-semibold tracking-tight">
+        <h2 id="nasil-calisir" className="font-display text-2xl font-semibold tracking-tight">
           Nasıl Çalışır?
         </h2>
       </div>

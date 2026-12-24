@@ -77,9 +77,9 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
   const passwordError = formState.fieldErrors?.password?.[0];
 
   return (
-    <Card className="w-full max-w-md">
+    <Card className="relative w-full max-w-md overflow-hidden">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl">Giriş yap</CardTitle>
+        <CardTitle className="font-display text-2xl">Giriş yap</CardTitle>
         <CardDescription>
           SkillSwap hesabınıza giriş yaparak beceri takasına devam edin.
         </CardDescription>

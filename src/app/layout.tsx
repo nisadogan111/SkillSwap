@@ -1,14 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Outfit, Syne } from "next/font/google";
 
 import { ToastProvider } from "@/components/ui/toast";
 import { getSiteUrl } from "@/lib/site-url";
 
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
+const outfit = Outfit({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-plus-jakarta",
+  variable: "--font-outfit",
+  display: "swap",
+});
+
+const syne = Syne({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-syne",
   display: "swap",
 });
 
@@ -26,8 +32,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f7fc" },
-    { media: "(prefers-color-scheme: dark)", color: "#12111c" },
+    { media: "(prefers-color-scheme: light)", color: "#fbf4fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#140f1c" },
   ],
 };
 
@@ -44,7 +50,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body
-        className={`${plusJakarta.variable} min-h-screen overflow-x-hidden bg-background font-sans text-foreground antialiased`}
+        className={`${outfit.variable} ${syne.variable} min-h-screen overflow-x-hidden font-sans text-foreground antialiased`}
       >
         <ToastProvider>{children}</ToastProvider>
       </body>

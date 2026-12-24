@@ -9,10 +9,10 @@ type SiteHeaderProps = {
 
 export function SiteHeader({ isAuthenticated = false }: SiteHeaderProps) {
   return (
-    <header className="flex items-center justify-between gap-3">
+    <header className="glass-panel chrome-edge flex items-center justify-between gap-3 rounded-full px-4 py-2">
       <Link
         href="/"
-        className="text-lg font-semibold tracking-tight transition-opacity hover:opacity-80"
+        className="font-display text-lg font-semibold tracking-tight transition-opacity hover:opacity-80"
       >
         SkillSwap
       </Link>

@@ -17,7 +17,7 @@ export function ProfileHeaderSkeleton() {
 export function ProfilePageSkeleton({ withForm = false }: { withForm?: boolean }) {
   return (
     <div
-      className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-8 px-4 py-6 sm:px-6"
+      className="page-shell gap-8"
       aria-busy="true"
     >
       <div className="flex items-center justify-between">

@@ -25,11 +25,11 @@ export function EmptyState({
   actionVariant = "default",
 }: EmptyStateProps) {
   return (
-    <Card className="border-dashed bg-card/80">
+    <Card className="relative overflow-hidden border-dashed">
       <CardHeader className="items-center px-6 pt-10 text-center">
         <div
           aria-hidden="true"
-          className="mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"
+          className="mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-glow"
         >
           <svg
             className="h-7 w-7"

@@ -53,9 +53,9 @@ export default async function SkillsPage({ searchParams }: SkillsPageProps) {
   );
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-8 px-4 py-6 sm:px-6">
+    <div className="page-shell gap-8">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
+        <Link href="/" className="font-display text-lg font-semibold tracking-tight">
           SkillSwap
         </Link>
         <div className="flex flex-wrap items-center justify-end gap-2">
@@ -71,7 +71,7 @@ export default async function SkillsPage({ searchParams }: SkillsPageProps) {
       <main className="flex flex-1 flex-col gap-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
-            <h1 className="text-3xl font-semibold tracking-tight">
+            <h1 className="font-display text-3xl font-semibold tracking-tight">
               Becerilerim
             </h1>
             <p className="text-sm text-muted-foreground">

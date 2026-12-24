@@ -4,48 +4,54 @@
 
 @layer base {
   :root {
-    --background: 240 33% 98%;
-    --foreground: 244 32% 12%;
+    color-scheme: light;
+    --background: 320 45% 97%;
+    --foreground: 276 32% 14%;
     --card: 0 0% 100%;
-    --card-foreground: 244 32% 12%;
-    --primary: 243 75% 52%;
+    --card-foreground: 276 32% 14%;
+    --primary: 318 72% 46%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 250 40% 95%;
-    --secondary-foreground: 244 28% 18%;
-    --muted: 240 22% 95%;
-    --muted-foreground: 244 10% 40%;
-    --accent: 262 72% 56%;
+    --secondary: 286 42% 94%;
+    --secondary-foreground: 276 28% 18%;
+    --muted: 300 28% 94%;
+    --muted-foreground: 276 12% 36%;
+    --accent: 190 78% 38%;
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 72% 48%;
+    --destructive: 0 72% 46%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 18% 88%;
-    --input: 240 18% 88%;
-    --ring: 243 75% 52%;
-    --radius: 1rem;
-    --shadow-soft: 0 10px 30px -18px hsl(243 40% 20% / 0.28);
-    --shadow-card: 0 1px 2px hsl(244 32% 12% / 0.04), 0 12px 32px -20px hsl(243 50% 30% / 0.28);
+    --border: 300 24% 84%;
+    --input: 300 22% 82%;
+    --ring: 318 72% 46%;
+    --radius: 1.15rem;
+    --shadow-soft: 0 10px 28px -16px hsl(318 50% 30% / 0.28);
+    --shadow-card: 0 1px 0 hsl(0 0% 100% / 0.7), 0 18px 40px -24px hsl(300 40% 30% / 0.35);
+    --shadow-glow: 0 0 0 1px hsl(0 0% 100% / 0.55), 0 0 24px hsl(318 80% 70% / 0.22);
+    --chrome: linear-gradient(135deg, #f8fbff 0%, #f7d7ef 28%, #d9c7ff 52%, #bfefff 76%, #f4f7fb 100%);
   }
 
   .dark {
-    --background: 244 32% 8%;
-    --foreground: 240 30% 96%;
-    --card: 244 28% 12%;
-    --card-foreground: 240 30% 96%;
-    --primary: 243 86% 70%;
-    --primary-foreground: 244 40% 10%;
-    --secondary: 244 22% 18%;
-    --secondary-foreground: 240 30% 96%;
-    --muted: 244 20% 16%;
-    --muted-foreground: 240 12% 70%;
-    --accent: 262 80% 72%;
-    --accent-foreground: 244 40% 10%;
-    --destructive: 0 62% 52%;
+    color-scheme: dark;
+    --background: 272 42% 7%;
+    --foreground: 300 30% 96%;
+    --card: 274 32% 12%;
+    --card-foreground: 300 30% 96%;
+    --primary: 318 86% 72%;
+    --primary-foreground: 276 40% 10%;
+    --secondary: 276 24% 18%;
+    --secondary-foreground: 300 30% 96%;
+    --muted: 274 22% 16%;
+    --muted-foreground: 290 14% 74%;
+    --accent: 188 82% 68%;
+    --accent-foreground: 200 40% 10%;
+    --destructive: 0 62% 54%;
     --destructive-foreground: 0 0% 98%;
-    --border: 244 18% 22%;
-    --input: 244 18% 22%;
-    --ring: 243 86% 70%;
-    --shadow-soft: 0 12px 32px -18px hsl(243 80% 4% / 0.7);
-    --shadow-card: 0 1px 2px hsl(0 0% 0% / 0.25), 0 16px 36px -22px hsl(243 80% 4% / 0.8);
+    --border: 280 22% 26%;
+    --input: 280 22% 26%;
+    --ring: 318 86% 72%;
+    --shadow-soft: 0 12px 32px -16px hsl(318 80% 8% / 0.7);
+    --shadow-card: 0 1px 0 hsl(0 0% 100% / 0.08), 0 20px 44px -24px hsl(280 80% 4% / 0.85);
+    --shadow-glow: 0 0 0 1px hsl(318 80% 80% / 0.18), 0 0 28px hsl(318 90% 60% / 0.22);
+    --chrome: linear-gradient(135deg, #dfe7f2 0%, #f3b7e4 26%, #c3b4ff 50%, #9be7ff 74%, #eef3fa 100%);
   }
 
   * {
@@ -58,13 +64,33 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply text-foreground antialiased;
     overflow-x: hidden;
     max-width: 100%;
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(circle at 8% -10%, hsl(318 90% 78% / 0.38), transparent 34%),
+      radial-gradient(circle at 92% 0%, hsl(190 90% 78% / 0.32), transparent 30%),
+      radial-gradient(circle at 50% 110%, hsl(270 80% 80% / 0.28), transparent 36%);
+    background-attachment: fixed;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(circle at 10% -8%, hsl(318 80% 42% / 0.28), transparent 34%),
+      radial-gradient(circle at 90% 0%, hsl(190 80% 40% / 0.22), transparent 30%),
+      radial-gradient(circle at 50% 110%, hsl(270 70% 36% / 0.24), transparent 38%);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-syne), var(--font-outfit), system-ui, sans-serif;
   }
 
   ::selection {
-    background: hsl(var(--primary) / 0.18);
+    background: hsl(var(--primary) / 0.22);
   }
 }
 
@@ -73,17 +99,97 @@
     @apply mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-6 sm:px-6;
   }
 
-  .hero-panel {
+  .glass-panel {
+    background: hsl(var(--card) / 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--shadow-card), var(--shadow-glow);
+  }
+
+  .chrome-edge {
+    border: 1px solid transparent;
     background:
-      radial-gradient(circle at top left, hsl(var(--primary) / 0.18), transparent 42%),
-      radial-gradient(circle at 80% 20%, hsl(var(--accent) / 0.16), transparent 36%),
-      linear-gradient(180deg, hsl(var(--card)) 0%, hsl(var(--background)) 100%);
+      linear-gradient(hsl(var(--card) / 0.78), hsl(var(--card) / 0.78)) padding-box,
+      var(--chrome) border-box;
+  }
+
+  .hero-panel {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.75rem;
+    background:
+      radial-gradient(circle at 12% 18%, hsl(318 90% 78% / 0.42), transparent 36%),
+      radial-gradient(circle at 88% 12%, hsl(190 90% 76% / 0.34), transparent 32%),
+      linear-gradient(160deg, hsl(var(--card) / 0.82), hsl(var(--background) / 0.55));
+    box-shadow: var(--shadow-card), var(--shadow-glow);
   }
 
   .hero-grid {
     background-image:
-      linear-gradient(hsl(var(--primary) / 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--primary) / 0.06) 1px, transparent 1px);
-    background-size: 28px 28px;
+      linear-gradient(hsl(var(--primary) / 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--accent) / 0.08) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+
+  .btn-chrome {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .btn-chrome::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 18%,
+      hsl(0 0% 100% / 0.42) 46%,
+      transparent 72%
+    );
+    transform: translateX(-130%);
+    animation: y2k-shimmer 3.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .sparkle-dot {
+    position: absolute;
+    width: 0.55rem;
+    height: 0.55rem;
+    background: white;
+    clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+    filter: drop-shadow(0 0 6px hsl(318 90% 80% / 0.9));
+    animation: y2k-twinkle 2.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+}
+
+@keyframes y2k-shimmer {
+  0%,
+  55% {
+    transform: translateX(-130%);
+  }
+  80%,
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+@keyframes y2k-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(18deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-chrome::after,
+  .sparkle-dot {
+    animation: none;
   }
 }

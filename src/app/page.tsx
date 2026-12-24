@@ -14,6 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Sparkles } from "@/components/y2k/sparkles";
 import { SKILL_CATEGORIES } from "@/lib/skill-options";
 import { getFeaturedSkills, getSkillCategoryStats } from "@/lib/skills";
 
@@ -55,11 +56,12 @@ export default async function HomePage() {
         <SiteHeader isAuthenticated={Boolean(session?.user)} />
 
         <main className="flex flex-1 flex-col gap-16 py-10 sm:py-16">
-          <section className="hero-panel relative overflow-hidden rounded-3xl border px-5 py-10 shadow-card sm:px-10 sm:py-14">
+          <section className="hero-panel chrome-edge px-5 py-10 sm:px-10 sm:py-14">
             <div className="hero-grid pointer-events-none absolute inset-0 opacity-70" />
+            <Sparkles />
             <div className="relative max-w-2xl space-y-5">
               <Badge variant="secondary">Beceri takas platformu</Badge>
-              <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
+              <h1 className="font-display text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
                 Bildiğin beceriyi paylaş, öğrenmek istediğini takas et.
               </h1>
               <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -93,7 +95,7 @@ export default async function HomePage() {
               <p className="text-sm font-medium uppercase tracking-wide text-primary">
                 Keşfet
               </p>
-              <h2 id="kategoriler" className="text-2xl font-semibold tracking-tight">
+              <h2 id="kategoriler" className="font-display text-2xl font-semibold tracking-tight">
                 Popüler beceri kategorileri
               </h2>
             </div>
@@ -125,7 +127,7 @@ export default async function HomePage() {
                 <p className="text-sm font-medium uppercase tracking-wide text-primary">
                   Topluluktan
                 </p>
-                <h2 id="one-cikan" className="text-2xl font-semibold tracking-tight">
+                <h2 id="one-cikan" className="font-display text-2xl font-semibold tracking-tight">
                   Öne çıkan beceriler
                 </h2>
               </div>

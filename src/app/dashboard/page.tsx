@@ -64,7 +64,7 @@ export default async function DashboardPage() {
   return (
     <div className="page-shell">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
+        <Link href="/" className="font-display text-lg font-semibold tracking-tight">
           SkillSwap
         </Link>
         <div className="flex min-w-0 flex-wrap items-center gap-2 sm:justify-end">
@@ -118,7 +118,7 @@ export default async function DashboardPage() {
           <p className="text-sm font-medium uppercase tracking-wide text-primary">
             Hoş geldin
           </p>
-          <h1 className="break-words text-3xl font-semibold tracking-tight">
+          <h1 className="font-display break-words text-3xl font-semibold tracking-tight">
             {session.user.name ?? session.user.email}
           </h1>
         </div>

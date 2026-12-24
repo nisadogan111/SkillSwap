@@ -47,14 +47,13 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["var(--font-plus-jakarta)", "system-ui", "sans-serif"],
+        sans: ["var(--font-outfit)", "system-ui", "sans-serif"],
+        display: ["var(--font-syne)", "var(--font-outfit)", "system-ui", "sans-serif"],
       },
       boxShadow: {
         soft: "var(--shadow-soft)",
         card: "var(--shadow-card)",
-      },
-      transitionDuration: {
-        250: "250ms",
+        glow: "var(--shadow-glow)",
       },
     },
   },

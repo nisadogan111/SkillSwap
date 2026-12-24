@@ -81,9 +81,9 @@ export function RegisterForm() {
   const confirmPasswordError = formState.fieldErrors?.confirmPassword?.[0];
 
   return (
-    <Card className="w-full max-w-md">
+    <Card className="relative w-full max-w-md overflow-hidden">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl">Hesap oluştur</CardTitle>
+        <CardTitle className="font-display text-2xl">Hesap oluştur</CardTitle>
         <CardDescription>
           Ücretsiz kayıt olun, bildiğiniz becerileri paylaşmaya başlayın.
         </CardDescription>

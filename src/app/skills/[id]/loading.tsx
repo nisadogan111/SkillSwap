@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function SkillDetailLoading() {
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-8 px-4 py-6 sm:px-6">
+    <div className="page-shell gap-8">
       <div className="flex items-center justify-between">
         <Skeleton className="h-6 w-24" />
         <div className="flex gap-2">
