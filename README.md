@@ -5,6 +5,10 @@ SkillSwap is a peer-to-peer skill-sharing platform where users can teach and lea
 
 Teknoloji: Next.js 14.2 (App Router), TypeScript 5.4, Tailwind CSS 3.4, shadcn/ui.
 
+## Proje makalesi
+
+B aşaması proje raporu: [PROJE_MAKALESI.md](./PROJE_MAKALESI.md)
+
 ## Canlı Demo URL
 
 [https://skill-swap-seven-navy.vercel.app](https://skill-swap-seven-navy.vercel.app)
