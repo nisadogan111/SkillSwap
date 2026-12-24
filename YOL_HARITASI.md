@@ -1,5 +1,8 @@
 ﻿# SkillSwap — Yol Haritası
 
+## Canlı Demo URL
+https://skill-swap-seven-navy.vercel.app
+
 ## Teknolojiler ve Sürümler
 - Next.js 14.2.x (App Router)
 - TypeScript 5.4.x
