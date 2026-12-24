@@ -31,6 +31,15 @@ enum MatchStatus {
   CANCELLED
 }
 
+// Faz 12: Eşleşme yaşam döngüsü bildirimleri. Faz 13: yeni mesaj.
+enum NotificationType {
+  MATCH_REQUEST
+  MATCH_ACCEPTED
+  MATCH_REJECTED
+  MATCH_CANCELLED
+  NEW_MESSAGE
+}
+
 // Faz 11: Takasta beceriyi hangi tarafın öğreteceği.
 enum MatchSide {
   REQUESTER
@@ -55,6 +64,8 @@ model User {
   conversationsAsUserA Conversation[] @relation("ConversationUserA")
   conversationsAsUserB Conversation[] @relation("ConversationUserB")
   sentMessages         Message[]      @relation("MessageSender")
+  notifications        Notification[] @relation("NotificationRecipient")
+  actedNotifications   Notification[] @relation("NotificationActor")
 
   @@index([createdAt])
 }
@@ -106,17 +117,44 @@ model Match {
   note        String?
   // Faz 11: İstek anındaki karşılıklı beceri sayısı (0 = tek taraflı istek).
   score       Int         @default(0)
+  // Faz 12: Alıcının kabul/red ya da gönderenin iptal ettiği an.
+  respondedAt DateTime?
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
-  requester    User          @relation("MatchRequester", fields: [requesterId], references: [id], onDelete: Cascade)
-  receiver     User          @relation("MatchReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
-  conversation Conversation?
-  matchSkills  MatchSkill[]
+  requester     User           @relation("MatchRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  receiver      User           @relation("MatchReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  conversation  Conversation?
+  matchSkills   MatchSkill[]
+  notifications Notification[]
 
   @@unique([requesterId, receiverId])
-  @@index([requesterId, status])
-  @@index([receiverId, status])
+  // Faz 12: Durum filtresi + en yeni önce sıralanan geçmiş listesi aynı indeksten okunur.
+  @@index([requesterId, status, updatedAt(sort: Desc)])
+  @@index([receiverId, status, updatedAt(sort: Desc)])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  actorId   String?
+  type           NotificationType
+  matchId        String?
+  // Faz 13: NEW_MESSAGE bildirimleri konuşma başına tek okunmamış kayıtta birleştirilir.
+  conversationId String?
+  readAt         DateTime?
+  createdAt      DateTime         @default(now())
+
+  user         User          @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  actor        User?         @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+  match        Match?        @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  // Liste (userId + createdAt) ve okunmamış sayacı (userId + readAt) ayrı indekslerden okunur.
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, readAt])
+  @@index([matchId])
+  @@index([conversationId, userId])
 }
 
 // Faz 11: "Neden eşleştiniz?" bilgisinin istek anındaki anlık görüntüsü.
@@ -132,37 +170,47 @@ model MatchSkill {
   @@index([skillId])
 }
 
+// Faz 13: İki kullanıcı arasında tek konuşma. userAId < userBId (COLLATE "C") sırası
+// veritabanında CHECK kısıtıyla zorunludur; çifti normalize etmek için conversationPair() kullanılır.
 model Conversation {
-  id            String    @id @default(cuid())
-  matchId       String?   @unique
+  id            String   @id @default(cuid())
+  // Mesaj göndermek için bağlı eşleşmenin ACCEPTED olması gerekir.
+  matchId       String?  @unique
   userAId       String
   userBId       String
-  lastMessageAt DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  // Mesaj yoksa oluşturulma anıdır; liste sıralaması ve cursor için hiçbir zaman null değildir.
+  lastMessageAt DateTime @default(now())
+  lastMessageId String?  @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  match    Match?    @relation(fields: [matchId], references: [id], onDelete: SetNull)
-  userA    User      @relation("ConversationUserA", fields: [userAId], references: [id], onDelete: Cascade)
-  userB    User      @relation("ConversationUserB", fields: [userBId], references: [id], onDelete: Cascade)
-  messages Message[]
+  match         Match?         @relation(fields: [matchId], references: [id], onDelete: SetNull)
+  userA         User           @relation("ConversationUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB         User           @relation("ConversationUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  lastMessage   Message?       @relation("ConversationLastMessage", fields: [lastMessageId], references: [id], onDelete: SetNull)
+  messages      Message[]      @relation("ConversationMessages")
+  notifications Notification[]
 
   @@unique([userAId, userBId])
-  @@index([userAId, lastMessageAt])
-  @@index([userBId, lastMessageAt])
+  // Gelen kutusu: (katılımcı, lastMessageAt DESC, id DESC) keyset sayfalaması.
+  @@index([userAId, lastMessageAt(sort: Desc), id(sort: Desc)])
+  @@index([userBId, lastMessageAt(sort: Desc), id(sort: Desc)])
 }
 
 model Message {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   conversationId String
   senderId       String
-  content        String
-  isRead         Boolean  @default(false)
-  createdAt      DateTime @default(now())
+  content        String    @db.VarChar(2000)
+  readAt         DateTime?
+  createdAt      DateTime  @default(now())
 
-  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  sender       User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  conversation       Conversation  @relation("ConversationMessages", fields: [conversationId], references: [id], onDelete: Cascade)
+  sender             User          @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  lastInConversation Conversation? @relation("ConversationLastMessage")
 
-  @@index([conversationId, createdAt])
+  // Mesaj geçmişi her iki yönde (eskiye / yeniye) bu indeksten keyset ile okunur.
+  @@index([conversationId, createdAt, id])
+  @@index([conversationId, readAt])
   @@index([senderId])
-  @@index([conversationId, isRead])
 }

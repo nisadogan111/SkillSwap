@@ -167,20 +167,13 @@ async function main() {
     skipDuplicates: true,
   });
 
+  // Konuşma çifti veritabanındaki CHECK kısıtı gereği userAId < userBId sırasıyla yazılır.
+  const [userAId, userBId] = ayse.id < mert.id ? [ayse.id, mert.id] : [mert.id, ayse.id];
+
   const conversation = await prisma.conversation.upsert({
-    where: {
-      userAId_userBId: {
-        userAId: ayse.id,
-        userBId: mert.id,
-      },
-    },
+    where: { userAId_userBId: { userAId, userBId } },
     update: { matchId: match.id },
-    create: {
-      matchId: match.id,
-      userAId: ayse.id,
-      userBId: mert.id,
-      lastMessageAt: new Date(),
-    },
+    create: { matchId: match.id, userAId, userBId },
   });
 
   const existingMessageCount = await prisma.message.count({
@@ -188,21 +181,26 @@ async function main() {
   });
 
   if (existingMessageCount === 0) {
-    await prisma.message.createMany({
-      data: [
-        {
-          conversationId: conversation.id,
-          senderId: ayse.id,
-          content: "Merhaba Mert! Eşleşmemiz harika oldu, bu hafta sonu başlayalım mı?",
-          isRead: true,
-        },
-        {
-          conversationId: conversation.id,
-          senderId: mert.id,
-          content: "Selam Ayşe, kesinlikle! Cumartesi öğleden sonra bana çok uygun.",
-          isRead: false,
-        },
-      ],
+    const firstAt = new Date(Date.now() - 5 * 60 * 1000);
+    await prisma.message.create({
+      data: {
+        conversationId: conversation.id,
+        senderId: ayse.id,
+        content: "Merhaba Mert! Eşleşmemiz harika oldu, bu hafta sonu başlayalım mı?",
+        createdAt: firstAt,
+        readAt: firstAt,
+      },
+    });
+    const last = await prisma.message.create({
+      data: {
+        conversationId: conversation.id,
+        senderId: mert.id,
+        content: "Selam Ayşe, kesinlikle! Cumartesi öğleden sonra bana çok uygun.",
+      },
+    });
+    await prisma.conversation.update({
+      where: { id: conversation.id },
+      data: { lastMessageId: last.id, lastMessageAt: last.createdAt },
     });
   }
 

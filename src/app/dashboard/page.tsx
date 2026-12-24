@@ -8,8 +8,11 @@ import {
   MatchSuggestions,
   MatchSuggestionsSkeleton,
 } from "@/components/matches/match-suggestions";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
 import { logoutUser } from "@/lib/actions/auth";
+import { getIncomingPendingCount } from "@/lib/matches";
+import { getUnreadNotificationCount } from "@/lib/notifications";
 
 export const metadata: Metadata = {
   title: "Panel",
@@ -23,6 +26,11 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
+  const [unreadCount, incomingPending] = await Promise.all([
+    getUnreadNotificationCount(session.user.id),
+    getIncomingPendingCount(session.user.id),
+  ]);
+
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 py-6 sm:px-6">
       <header className="flex items-center justify-between gap-4">
@@ -30,6 +38,20 @@ export default async function DashboardPage() {
           SkillSwap
         </Link>
         <div className="flex flex-wrap items-center justify-end gap-2">
+          <NotificationBell initialUnreadCount={unreadCount} />
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/matches">
+              Eşleşmelerim
+              {incomingPending > 0 ? (
+                <span
+                  className="ml-1.5 rounded-full bg-amber-400 px-1.5 text-xs font-semibold text-amber-950"
+                  aria-label={`${incomingPending} bekleyen istek`}
+                >
+                  {incomingPending}
+                </span>
+              ) : null}
+            </Link>
+          </Button>
           <Button asChild variant="ghost" size="sm">
             <Link href="/skills">Becerilerim</Link>
           </Button>

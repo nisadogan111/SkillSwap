@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { MatchStatus } from "@prisma/client";
 
+import { MatchResponseActions } from "@/components/matches/match-response-actions";
+import { MatchStatusBadge } from "@/components/matches/match-status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -63,11 +65,14 @@ export function SwapRequestButton({
     return (
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Badge variant="default">Eşleşildi</Badge>
+          <MatchStatusBadge status="ACCEPTED" />
           <span className="text-sm text-muted-foreground">
             {receiverName} ile aktif bir takas eşleşmen var.
           </span>
         </div>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/matches?status=ACCEPTED">Eşleşmelerim</Link>
+        </Button>
       </div>
     );
   }
@@ -79,14 +84,22 @@ export function SwapRequestButton({
     return (
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Badge variant="secondary">İstek gönderildi</Badge>
+          <MatchStatusBadge status="PENDING" />
           <span className="text-sm text-muted-foreground">
             {receiverName} yanıtladığında bildirim alacaksın.
           </span>
         </div>
-        <Button type="button" disabled variant="outline">
-          Takas isteği beklemede
-        </Button>
+        {existingMatch?.status === "PENDING" ? (
+          <MatchResponseActions
+            matchId={existingMatch.id}
+            viewerRole="REQUESTER"
+            otherUserName={receiverName}
+          />
+        ) : (
+          <Button type="button" disabled variant="outline">
+            Takas isteği beklemede
+          </Button>
+        )}
       </div>
     );
   }
@@ -96,13 +109,18 @@ export function SwapRequestButton({
     existingMatch.direction === "RECEIVED"
   ) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <Badge variant="secondary">Gelen istek</Badge>
+          <Badge variant="pending">Gelen istek</Badge>
           <span className="text-sm text-muted-foreground">
-            {receiverName} sana zaten bir takas isteği göndermiş.
+            {receiverName} sana bir takas isteği gönderdi.
           </span>
         </div>
+        <MatchResponseActions
+          matchId={existingMatch.id}
+          viewerRole="RECEIVER"
+          otherUserName={receiverName}
+        />
       </div>
     );
   }

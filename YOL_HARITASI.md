@@ -25,8 +25,8 @@
 - [x] Faz 9: Beceri Arama ve Filtre -> faz-9.md
 - [x] Faz 10: Beceri Detay Sayfası -> faz-10.md
 - [x] Faz 11: Eşleşme Algoritması -> faz-11.md
-- [ ] Faz 12: Eşleşme Kabul/Red -> faz-12.md
-- [ ] Faz 13: Mesajlaşma Altyapısı -> faz-13.md
+- [x] Faz 12: Eşleşme Kabul/Red -> faz-12.md
+- [x] Faz 13: Mesajlaşma Altyapısı -> faz-13.md
 - [ ] Faz 14: Sohbet Arayüzü -> faz-14.md
 - [ ] Faz 15: Test ve Güvenlik -> faz-15.md
 - [ ] Faz 16: Deploy ve Canlıya Alma -> faz-16.md

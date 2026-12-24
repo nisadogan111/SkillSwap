@@ -12,11 +12,44 @@ import {
   getMutualSkillsBetween,
   invalidateMatchSuggestions,
 } from "@/lib/match-algorithm";
-import { matchSummarySelect } from "@/lib/matches";
+import { getMatchHistory, matchSummarySelect } from "@/lib/matches";
 import { prisma } from "@/lib/prisma";
 import { MATCH_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
 import { isValidId } from "@/lib/skills";
-import { createMatchSchema } from "@/lib/validations/match";
+import {
+  createMatchSchema,
+  matchHistoryQuerySchema,
+} from "@/lib/validations/match";
+
+// Reddedilen istek bu süre dolmadan aynı kişiye tekrar gönderilemez (bildirim spam'i önlenir).
+const REJECTION_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+
+// Faz 12: Eşleşme geçmişi — ?status=&direction=all|received|sent&cursor=&limit=
+export async function GET(request: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return errorResponse(401, "Bu işlem için giriş yapmalısınız.");
+  }
+  const userId = session.user.id;
+
+  const limit = rateLimit(`match-read:${userId}`, MATCH_RATE_LIMITS.read);
+  if (!limit.success) return rateLimitResponse(limit.retryAfterSeconds);
+
+  const { searchParams } = new URL(request.url);
+  const query = matchHistoryQuerySchema.parse(
+    Object.fromEntries(searchParams.entries())
+  );
+
+  try {
+    const page = await getMatchHistory(userId, query);
+    return NextResponse.json(page, {
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  } catch (error) {
+    console.error("[GET /api/matches] Eşleşme geçmişi okunamadı:", error);
+    return errorResponse(500, "Eşleşme geçmişi yüklenemedi.");
+  }
+}
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -67,6 +100,7 @@ export async function POST(request: Request) {
         id: true,
         requesterId: true,
         status: true,
+        respondedAt: true,
       },
     });
 
@@ -94,11 +128,22 @@ export async function POST(request: Request) {
       (m) => m.requesterId === requesterId
     );
 
+    if (
+      sameDirection?.status === "REJECTED" &&
+      sameDirection.respondedAt &&
+      Date.now() - sameDirection.respondedAt.getTime() < REJECTION_COOLDOWN_MS
+    ) {
+      return errorResponse(
+        429,
+        "Bu kullanıcı isteğini yakın zamanda reddetti. Bir süre sonra tekrar deneyebilirsin."
+      );
+    }
+
     const match = await prisma.$transaction(async (tx) => {
       const saved = sameDirection
         ? await tx.match.update({
             where: { id: sameDirection.id },
-            data: { status: "PENDING", note, score: mutual.score },
+            data: { status: "PENDING", note, score: mutual.score, respondedAt: null },
             select: matchSummarySelect,
           })
         : await tx.match.create({
@@ -112,6 +157,15 @@ export async function POST(request: Request) {
           data: mutual.skills.map((skill) => ({ ...skill, matchId: saved.id })),
         });
       }
+
+      await tx.notification.create({
+        data: {
+          userId: receiverId,
+          actorId: requesterId,
+          type: "MATCH_REQUEST",
+          matchId: saved.id,
+        },
+      });
       return saved;
     });
 

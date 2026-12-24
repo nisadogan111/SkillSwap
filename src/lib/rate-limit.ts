@@ -73,4 +73,18 @@ export const SKILL_RATE_LIMITS = {
 export const MATCH_RATE_LIMITS = {
   create: { limit: 20, windowMs: 10 * 60 * 1000 },
   read: { limit: 120, windowMs: 10 * 60 * 1000 },
+  respond: { limit: 60, windowMs: 10 * 60 * 1000 },
+} as const;
+
+export const NOTIFICATION_RATE_LIMITS = {
+  // Bildirim zili 30 sn'de bir sayaç sorgular; birkaç açık sekme için pay bırakılır.
+  read: { limit: 300, windowMs: 10 * 60 * 1000 },
+  mutate: { limit: 60, windowMs: 10 * 60 * 1000 },
+} as const;
+
+export const MESSAGE_RATE_LIMITS = {
+  // Açık sohbet ekranı yeni mesajları ?after= ile sık yoklar.
+  read: { limit: 600, windowMs: 10 * 60 * 1000 },
+  send: { limit: 30, windowMs: 60 * 1000 },
+  mutate: { limit: 120, windowMs: 10 * 60 * 1000 },
 } as const;

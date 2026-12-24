@@ -1,5 +1,5 @@
 ﻿# Faz 12 — Eşleşme Kabul/Red
-- [ ] Kabul / red / bekliyor durumları
-- [ ] Bildirim
-- [ ] Eşleşme geçmişi
+- [x] Kabul / red / bekliyor durumları
+- [x] Bildirim
+- [x] Eşleşme geçmişi
 İlkeler: Güvenlik (yetki), Performans (durum indeksi), UX (anlık geri bildirim), Tasarım (renk kodlu durum).
