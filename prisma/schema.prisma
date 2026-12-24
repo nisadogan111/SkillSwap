@@ -8,7 +8,10 @@ generator client {
 
 datasource db {
   provider   = "postgresql"
+  // Uygulama sorguları: Neon/Supabase pooler (PgBouncer) adresi.
   url        = env("DATABASE_URL")
+  // migrate deploy: pooler'sız doğrudan bağlantı. Yerelde DATABASE_URL ile aynı olabilir.
+  directUrl  = env("DIRECT_URL")
   extensions = [pg_trgm]
 }
 

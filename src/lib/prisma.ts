@@ -13,6 +13,5 @@ export const prisma =
         : ["error"],
   });
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-}
+// Vercel serverless örnekleri sıcak kaldığında yeni PrismaClient açılmasını önler.
+globalForPrisma.prisma = prisma;

@@ -30,6 +30,27 @@ npm run typecheck
 npm run build
 ```
 
+Yerel üretim sunucusu: `npm run build` ardından `npm run start`.
+
+## Canlıya alma (Vercel + Neon)
+
+1. [Neon](https://console.neon.tech) üzerinde bir PostgreSQL projesi oluşturun. `pg_trgm` uzantısı migration ile açılır.
+2. Connection string'lerden **pooled** olanı `DATABASE_URL`, **direct** olanı `DIRECT_URL` olarak kopyalayın. İkisinde de `sslmode=require` olsun.
+3. [Vercel](https://vercel.com) hesabına GitHub ile girin, `nisadogan111/SkillSwap` deposunu import edin.
+4. Environment Variables (Production + Preview):
+   - `DATABASE_URL`
+   - `DIRECT_URL`
+   - `AUTH_SECRET` (en az 32 karakter; yereldekinden farklı üretin)
+   - `AUTH_URL` (`https://<proje>.vercel.app` veya özel alan adı)
+5. Deploy edin. Vercel `vercel-build` betiğini çalıştırır: Prisma Client üretilir, migration'lar uygulanır, Next.js derlenir.
+6. İsteğe bağlı demo veri: yerelde `DIRECT_URL`'i Neon direct adresi yapıp `npm run db:seed` çalıştırın. Canlıda seed şifrelerini değiştirmeyi unutmayın.
+7. Özel alan adı: Vercel → Project → Settings → Domains. SSL otomatik açılır. `AUTH_URL` değerini `https://alanadiniz` yapıp yeniden deploy edin.
+8. `www` kullanıyorsanız Vercel Domains ekranında `www` → apex (veya tersi) yönlendirmesini seçin.
+
+Supabase kullanıyorsanız pooler (6543, `pgbouncer=true`) adresini `DATABASE_URL`, doğrudan 5432 adresini `DIRECT_URL` yapın.
+
+Canlı kontrol: `https://<alan>/api/health/db` → `{ "ok": true, "database": "connected" }`.
+
 ## Klasör yapısı
 
 ```

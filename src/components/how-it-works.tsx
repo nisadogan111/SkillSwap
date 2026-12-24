@@ -3,15 +3,15 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 const steps = [
   {
     title: "Becerini yaz",
-    description: "İyi bildiğin bir konuyu kısa ve net şekilde ekleyeceksin.",
+    description: "İyi bildiğin bir konuyu kısa ve net şekilde eklersin.",
   },
   {
     title: "Karşılığını seç",
-    description: "Öğrenmek istediğin beceriyi filtreleyip eşleşme isteyeceksin.",
+    description: "Öğrenmek istediğin beceriyi filtreleyip eşleşme istersin.",
   },
   {
     title: "Takas et",
-    description: "Kabul edilen eşleşmede güvenli bir şekilde iletişim kuracaksın.",
+    description: "Kabul edilen eşleşmede güvenli bir şekilde iletişim kurarsın.",
   },
 ];
 

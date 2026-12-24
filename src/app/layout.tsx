@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 
 import { ToastProvider } from "@/components/ui/toast";
+import { getSiteUrl } from "@/lib/site-url";
 
 import "./globals.css";
 
@@ -13,6 +14,7 @@ const geistSans = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: "SkillSwap",
     template: "%s | SkillSwap",

@@ -22,6 +22,8 @@ function matchesRoute(pathname: string, routes: string[]) {
 }
 
 export const authConfig = {
+  // Vercel ve özel alan adında Host başlığına güvenilir; AUTH_URL yine de Production'da ayarlanmalı.
+  trustHost: true,
   pages: {
     signIn: "/login",
     error: "/login",

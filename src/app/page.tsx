@@ -41,21 +41,23 @@ export default async function HomePage() {
           </h1>
           <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
             SkillSwap, insanların birbirine para ödemeden beceri öğrettiği bir
-            platformdur. Profiller, arama ve eşleşme sonraki fazlarda
-            eklenecek.
+            platformdur. Profilini oluştur, becerilerini ekle ve sana uygun
+            kişilerle eşleş.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button size="lg" disabled>
-              Beceri ekleme yakında
-            </Button>
+            {session?.user ? (
+              <Button size="lg" asChild>
+                <Link href="/dashboard">Panele git</Link>
+              </Button>
+            ) : (
+              <Button size="lg" asChild>
+                <Link href="/register">Hemen başla</Link>
+              </Button>
+            )}
             <Button size="lg" variant="outline" asChild>
-              <a
-                href="https://github.com/nisadogan111/SkillSwap"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                GitHub deposu
-              </a>
+              <Link href={session?.user ? "/skills/new" : "/login"}>
+                {session?.user ? "Beceri ekle" : "Giriş yap"}
+              </Link>
             </Button>
           </div>
         </section>
