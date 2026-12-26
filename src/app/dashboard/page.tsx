@@ -46,6 +46,8 @@ export default async function DashboardPage() {
   }
 
   const userId = session.user.id;
+  const isAdmin = await userIsAdmin(userId);
+  if (isAdmin) redirect("/admin");
 
   const [
     unreadCount,
@@ -55,7 +57,6 @@ export default async function DashboardPage() {
     matchCounts,
     recentMatches,
     recommendedSkills,
-    isAdmin,
   ] = await Promise.all([
     getUnreadNotificationCount(userId),
     getIncomingPendingCount(userId),
@@ -64,7 +65,6 @@ export default async function DashboardPage() {
     getMatchStatusCounts(userId),
     getMatchHistory(userId, { direction: "all", limit: 4 }),
     getRecommendedSkills(userId, 6),
-    userIsAdmin(userId),
   ]);
 
   return (
@@ -111,11 +111,6 @@ export default async function DashboardPage() {
           <Button asChild variant="ghost" size="sm">
             <Link href="/profile">Profilim</Link>
           </Button>
-          {isAdmin ? (
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/admin">Yönetim</Link>
-            </Button>
-          ) : null}
           <form action={logoutUser}>
             <Button type="submit" variant="outline" size="sm">
               Çıkış yap

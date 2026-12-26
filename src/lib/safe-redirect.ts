@@ -1,4 +1,4 @@
-import { DEFAULT_LOGIN_REDIRECT } from "@/auth.config";
+import { ADMIN_LOGIN_REDIRECT, DEFAULT_LOGIN_REDIRECT } from "@/auth.config";
 
 const REDIRECT_MAX_LENGTH = 2048;
 const INTERNAL_ORIGIN = "http://skillswap.internal";
@@ -27,4 +27,17 @@ export function safeRedirect(
   } catch {
     return fallback;
   }
+}
+
+// Admin girişinde varsayılan hedef /admin olur; açık /dashboard yönlendirmesi de panele alınır.
+export function postLoginRedirect(
+  callbackUrl: unknown,
+  role: "ADMIN" | "USER" | null | undefined
+): string {
+  const fallback = role === "ADMIN" ? ADMIN_LOGIN_REDIRECT : DEFAULT_LOGIN_REDIRECT;
+  const target = safeRedirect(callbackUrl, fallback);
+  if (role === "ADMIN" && (target === "/dashboard" || target === "/")) {
+    return ADMIN_LOGIN_REDIRECT;
+  }
+  return target;
 }

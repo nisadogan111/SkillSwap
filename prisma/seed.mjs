@@ -358,7 +358,16 @@ async function main() {
     }
   }
 
+  const adminAccount = await prisma.user.findUnique({
+    where: { email: "admin@skillswap.dev" },
+    select: { email: true, role: true },
+  });
+  if (adminAccount?.role !== "ADMIN") {
+    throw new Error("Seed admin hesabı ADMIN rolünde değil.");
+  }
+
   console.log("Seed verileri başarıyla yüklendi.");
+  console.log("Admin hesabı ADMIN rolünde: admin@skillswap.dev");
 }
 
 main()

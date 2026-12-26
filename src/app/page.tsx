@@ -28,6 +28,7 @@ import { HeroPreviewCard } from "@/components/y2k/hero-preview-card";
 import { InteractiveCard } from "@/components/y2k/interactive-card";
 import { SkillMarquee } from "@/components/y2k/skill-marquee";
 import { Sparkles } from "@/components/y2k/sparkles";
+import { userIsAdmin } from "@/lib/admin";
 import { SKILL_CATEGORIES } from "@/lib/skill-options";
 import {
   getCommunityStats,
@@ -51,6 +52,7 @@ const HERO_PILLS = ["Python", "İngilizce", "Gitar", "Tasarım", "Fotoğrafçıl
 
 export default async function HomePage() {
   const session = await auth();
+  const isAdmin = session?.user?.id ? await userIsAdmin(session.user.id) : false;
 
   let featuredSkills: Awaited<ReturnType<typeof getFeaturedSkills>> = [];
   let categoryStats: Awaited<ReturnType<typeof getSkillCategoryStats>> = [];
@@ -74,7 +76,10 @@ export default async function HomePage() {
   return (
     <div className="flex min-h-screen flex-col">
       <div className="page-shell pb-0">
-        <SiteHeader isAuthenticated={Boolean(session?.user)} />
+        <SiteHeader
+          isAuthenticated={Boolean(session?.user)}
+          panelHref={isAdmin ? "/admin" : "/dashboard"}
+        />
 
         <main className="flex flex-1 flex-col gap-16 py-10 sm:py-16">
           <section className="hero-panel chrome-edge rhinestone-edge px-5 py-12 sm:px-10 sm:py-16">

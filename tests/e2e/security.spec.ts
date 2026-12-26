@@ -32,7 +32,7 @@ test.describe("OWASP A05 — güvenlik başlıkları", () => {
 });
 
 test.describe("OWASP A01 — erişim kontrolü (oturumsuz)", () => {
-  for (const path of ["/dashboard", "/profile", "/skills", "/matches", "/messages", "/messages/abc"]) {
+  for (const path of ["/dashboard", "/profile", "/skills", "/matches", "/messages", "/messages/abc", "/admin"]) {
     test(`${path} → /login'e yönlendirir`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveURL(/\/login\?callbackUrl=/);
@@ -55,6 +55,14 @@ test.describe("OWASP A01 — erişim kontrolü (oturumsuz)", () => {
     { method: "patch", path: "/api/skills/abc" },
     { method: "delete", path: "/api/skills/abc" },
     { method: "patch", path: "/api/users/abc" },
+    { method: "get", path: "/api/admin/overview" },
+    { method: "get", path: "/api/admin/users" },
+    { method: "patch", path: "/api/admin/users/abc" },
+    { method: "delete", path: "/api/admin/users/abc" },
+    { method: "get", path: "/api/admin/skills" },
+    { method: "delete", path: "/api/admin/skills/abc" },
+    { method: "get", path: "/api/admin/matches" },
+    { method: "get", path: "/api/admin/messages" },
   ];
 
   for (const { method, path } of protectedApis) {

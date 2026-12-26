@@ -1,7 +1,11 @@
 import { cache } from "react";
 import type { Role } from "@prisma/client";
+import { NextResponse } from "next/server";
 
+import { auth } from "@/auth";
+import { errorResponse, rateLimitResponse } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
+import { ADMIN_RATE_LIMITS, consumeRateLimit } from "@/lib/rate-limit";
 
 export const isAdminRole = (role: Role | null | undefined) => role === "ADMIN";
 
@@ -18,65 +22,131 @@ export async function userIsAdmin(userId: string): Promise<boolean> {
   return isAdminRole(await getUserRole(userId));
 }
 
-export async function getAdminOverview() {
-  const [userCount, skillCount, userSkillCount, matchCount, conversationCount] =
-    await Promise.all([
-      prisma.user.count(),
-      prisma.skill.count(),
-      prisma.userSkill.count(),
-      prisma.match.count(),
-      prisma.conversation.count(),
-    ]);
+type AdminAuthResult =
+  | { ok: true; userId: string }
+  | { ok: false; response: NextResponse };
 
-  const [users, skills, matches] = await Promise.all([
-    prisma.user.findMany({
-      take: 50,
-      orderBy: { createdAt: "desc" },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        location: true,
-        createdAt: true,
-        _count: { select: { userSkills: true, sentMatches: true, receivedMatches: true } },
-      },
-    }),
-    prisma.skill.findMany({
-      take: 50,
-      orderBy: { name: "asc" },
-      select: {
-        id: true,
-        name: true,
-        category: true,
-        createdAt: true,
-        _count: { select: { userSkills: true } },
-      },
-    }),
-    prisma.match.findMany({
-      take: 50,
-      orderBy: { updatedAt: "desc" },
-      select: {
-        id: true,
-        status: true,
-        score: true,
-        createdAt: true,
-        requester: { select: { id: true, name: true, email: true } },
-        receiver: { select: { id: true, name: true, email: true } },
-      },
-    }),
+export async function requireAdminApi(
+  kind: "read" | "mutate" = "read"
+): Promise<AdminAuthResult> {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return {
+      ok: false,
+      response: errorResponse(401, "Bu işlem için giriş yapmalısınız."),
+    };
+  }
+
+  if (!(await userIsAdmin(session.user.id))) {
+    return {
+      ok: false,
+      response: errorResponse(403, "Bu işlem için yönetici yetkisi gerekir."),
+    };
+  }
+
+  const limit = await consumeRateLimit(
+    `admin-${kind}:${session.user.id}`,
+    kind === "read" ? ADMIN_RATE_LIMITS.read : ADMIN_RATE_LIMITS.mutate
+  );
+  if (!limit.success) {
+    return { ok: false, response: rateLimitResponse(limit.retryAfterSeconds) };
+  }
+
+  return { ok: true, userId: session.user.id };
+}
+
+const LIST_LIMIT = 100;
+
+export async function getAdminStats() {
+  const [users, skills, matches, messages, admins] = await Promise.all([
+    prisma.user.count(),
+    prisma.skill.count(),
+    prisma.match.count(),
+    prisma.message.count(),
+    prisma.user.count({ where: { role: "ADMIN" } }),
   ]);
 
-  return {
-    stats: {
-      users: userCount,
-      skills: skillCount,
-      userSkills: userSkillCount,
-      matches: matchCount,
-      conversations: conversationCount,
-    },
-    users,
-    skills,
-    matches,
-  };
+  return { users, skills, matches, messages, admins };
 }
+
+export async function getAdminUsers() {
+  return prisma.user.findMany({
+    take: LIST_LIMIT,
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      createdAt: true,
+      _count: { select: { userSkills: true } },
+    },
+  });
+}
+
+export async function getAdminSkills() {
+  return prisma.userSkill.findMany({
+    take: LIST_LIMIT,
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      type: true,
+      createdAt: true,
+      skill: { select: { id: true, name: true, category: true } },
+      user: { select: { id: true, name: true, email: true } },
+    },
+  });
+}
+
+export async function getAdminMatches() {
+  return prisma.match.findMany({
+    take: LIST_LIMIT,
+    orderBy: { updatedAt: "desc" },
+    select: {
+      id: true,
+      status: true,
+      score: true,
+      createdAt: true,
+      requester: { select: { id: true, name: true, email: true } },
+      receiver: { select: { id: true, name: true, email: true } },
+    },
+  });
+}
+
+export async function getAdminMessages() {
+  return prisma.message.findMany({
+    take: LIST_LIMIT,
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      content: true,
+      createdAt: true,
+      sender: { select: { id: true, name: true, email: true } },
+      conversation: {
+        select: {
+          id: true,
+          userA: { select: { name: true } },
+          userB: { select: { name: true } },
+        },
+      },
+    },
+  });
+}
+
+export async function getAdminOverview() {
+  const [stats, users, skills, matches, messages] = await Promise.all([
+    getAdminStats(),
+    getAdminUsers(),
+    getAdminSkills(),
+    getAdminMatches(),
+    getAdminMessages(),
+  ]);
+
+  return { stats, users, skills, matches, messages };
+}
+
+export type AdminOverview = Awaited<ReturnType<typeof getAdminOverview>>;
+export type AdminUserRow = AdminOverview["users"][number];
+export type AdminSkillRow = AdminOverview["skills"][number];
+export type AdminMatchRow = AdminOverview["matches"][number];
+export type AdminMessageRow = AdminOverview["messages"][number];

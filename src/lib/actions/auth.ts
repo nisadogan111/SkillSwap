@@ -8,7 +8,7 @@ import { DEFAULT_LOGIN_REDIRECT } from "@/auth.config";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
 import { AUTH_RATE_LIMITS, consumeRateLimit, getClientIp } from "@/lib/rate-limit";
-import { safeRedirect } from "@/lib/safe-redirect";
+import { postLoginRedirect } from "@/lib/safe-redirect";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
 
 export type AuthActionState = {
@@ -54,10 +54,15 @@ export async function loginUser(
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
 
+  const account = await prisma.user.findUnique({
+    where: { email: parsed.data.email },
+    select: { role: true },
+  });
+
   return signInWithCredentials(
     parsed.data.email,
     parsed.data.password,
-    safeRedirect(formData.get("callbackUrl"))
+    postLoginRedirect(formData.get("callbackUrl"), account?.role)
   );
 }
 

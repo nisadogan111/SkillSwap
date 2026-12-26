@@ -15,6 +15,7 @@ export const PROTECTED_ROUTES = [
 export const AUTH_ROUTES = ["/login", "/register"];
 
 export const DEFAULT_LOGIN_REDIRECT = "/dashboard";
+export const ADMIN_LOGIN_REDIRECT = "/admin";
 
 function matchesRoute(pathname: string, routes: string[]) {
   return routes.some(
@@ -42,7 +43,11 @@ export const authConfig = {
 
       if (matchesRoute(pathname, AUTH_ROUTES)) {
         if (isLoggedIn) {
-          return Response.redirect(new URL(DEFAULT_LOGIN_REDIRECT, nextUrl));
+          const destination =
+            auth?.user && "role" in auth.user && auth.user.role === "ADMIN"
+              ? ADMIN_LOGIN_REDIRECT
+              : DEFAULT_LOGIN_REDIRECT;
+          return Response.redirect(new URL(destination, nextUrl));
         }
         return true;
       }
@@ -63,6 +68,9 @@ export const authConfig = {
     session({ session, token }) {
       if (token.id && session.user) {
         session.user.id = token.id as string;
+      }
+      if (session.user && (token.role === "ADMIN" || token.role === "USER")) {
+        session.user.role = token.role;
       }
       return session;
     },

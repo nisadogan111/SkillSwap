@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { safeRedirect } from "@/lib/safe-redirect";
+import { postLoginRedirect, safeRedirect } from "@/lib/safe-redirect";
 
 const FALLBACK = "/dashboard";
 
@@ -50,5 +50,20 @@ describe("safeRedirect (OWASP A01 — açık yönlendirme)", () => {
 
   it("özel fallback değerini kullanır", () => {
     expect(safeRedirect("https://evil.com", "/")).toBe("/");
+  });
+});
+
+describe("postLoginRedirect", () => {
+  it("admin için varsayılan hedef /admin olur", () => {
+    expect(postLoginRedirect(undefined, "ADMIN")).toBe("/admin");
+    expect(postLoginRedirect("/dashboard", "ADMIN")).toBe("/admin");
+  });
+
+  it("normal kullanıcı için varsayılan hedef /dashboard kalır", () => {
+    expect(postLoginRedirect(undefined, "USER")).toBe("/dashboard");
+  });
+
+  it("admin belirli bir iç sayfaya dönebilir", () => {
+    expect(postLoginRedirect("/skills", "ADMIN")).toBe("/skills");
   });
 });

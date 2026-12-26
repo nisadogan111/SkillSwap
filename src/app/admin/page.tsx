@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/auth";
+import { AdminConsole } from "@/components/admin/admin-console";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,18 +14,13 @@ import {
 } from "@/components/ui/card";
 import { AnimatedNumber } from "@/components/y2k/animated-number";
 import { InteractiveCard } from "@/components/y2k/interactive-card";
+import { logoutUser } from "@/lib/actions/auth";
 import { getAdminOverview, userIsAdmin } from "@/lib/admin";
 
 export const metadata: Metadata = {
-  title: "Yönetim",
-  description: "SkillSwap yönetim ve istatistik paneli.",
+  title: "Yönetici Kontrol Paneli",
+  description: "SkillSwap sistem geneli yönetim paneli.",
 };
-
-const dateFormatter = new Intl.DateTimeFormat("tr-TR", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-});
 
 export default async function AdminPage() {
   const session = await auth();
@@ -32,44 +29,55 @@ export default async function AdminPage() {
 
   const overview = await getAdminOverview();
 
+  const stats = [
+    ["Toplam Kullanıcı", overview.stats.users],
+    ["Toplam Beceri", overview.stats.skills],
+    ["Toplam Eşleşme", overview.stats.matches],
+    ["Toplam Mesaj", overview.stats.messages],
+    ["Admin sayısı", overview.stats.admins],
+  ] as const;
+
   return (
-    <div className="page-shell gap-8">
+    <div className="page-shell admin-shell gap-8">
       <header className="chrome-bar">
         <Link href="/" className="font-display text-lg font-semibold tracking-tight">
           SkillSwap
         </Link>
         <div className="flex flex-wrap items-center justify-end gap-2">
+          <ThemeToggle />
           <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard">Panel</Link>
+            <Link href="/skills">Katalog</Link>
           </Button>
+          <form action={logoutUser}>
+            <Button type="submit" variant="outline" size="sm">
+              Çıkış yap
+            </Button>
+          </form>
         </div>
       </header>
 
       <main className="flex flex-1 flex-col gap-8">
-        <div className="space-y-1">
-          <p className="text-sm font-medium uppercase tracking-wide text-primary">Yönetim</p>
-          <h1 className="chrome-title font-display text-3xl font-semibold tracking-tight">
-            İstatistik paneli
+        <div className="admin-hero chrome-edge rhinestone-edge rounded-[1.6rem] px-5 py-6 sm:px-7">
+          <p className="text-sm font-medium uppercase tracking-[0.18em] text-primary">
+            Yönetim
+          </p>
+          <h1 className="chrome-title mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+            Yönetici Kontrol Paneli
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Kullanıcılar, beceriler ve eşleşmeler yalnızca yöneticilere görünür.
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            Sistem genelindeki kullanıcı, beceri, eşleşme ve mesaj kayıtlarını
+            buradan izleyin. Bu ekran kişisel panel istatistiklerini göstermez.
           </p>
         </div>
 
         <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {[
-            ["Kullanıcı", overview.stats.users],
-            ["Katalog", overview.stats.skills],
-            ["Kullanıcı becerisi", overview.stats.userSkills],
-            ["Eşleşme", overview.stats.matches],
-            ["Konuşma", overview.stats.conversations],
-          ].map(([label, value]) => (
-            <InteractiveCard key={String(label)}>
-              <Card>
+          {stats.map(([label, value]) => (
+            <InteractiveCard key={label}>
+              <Card className="admin-stat-card">
                 <CardHeader className="pb-2">
                   <CardDescription>{label}</CardDescription>
-                  <CardTitle className="text-3xl">
-                    <AnimatedNumber value={Number(value)} />
+                  <CardTitle className="text-3xl tabular-nums">
+                    <AnimatedNumber value={value} />
                   </CardTitle>
                 </CardHeader>
               </Card>
@@ -77,77 +85,13 @@ export default async function AdminPage() {
           ))}
         </section>
 
-        <section className="glass-panel chrome-edge overflow-x-auto rounded-2xl p-4">
-          <h2 className="mb-3 font-display text-xl font-semibold">Kullanıcılar</h2>
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Ad</th>
-                <th>E-posta</th>
-                <th>Rol</th>
-                <th>Beceri</th>
-                <th>Kayıt</th>
-              </tr>
-            </thead>
-            <tbody>
-              {overview.users.map((user) => (
-                <tr key={user.id}>
-                  <td>{user.name}</td>
-                  <td>{user.email}</td>
-                  <td>{user.role}</td>
-                  <td>{user._count.userSkills}</td>
-                  <td>{dateFormatter.format(user.createdAt)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-
-        <section className="glass-panel chrome-edge overflow-x-auto rounded-2xl p-4">
-          <h2 className="mb-3 font-display text-xl font-semibold">Beceriler</h2>
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Ad</th>
-                <th>Kategori</th>
-                <th>Kullanan</th>
-              </tr>
-            </thead>
-            <tbody>
-              {overview.skills.map((skill) => (
-                <tr key={skill.id}>
-                  <td>{skill.name}</td>
-                  <td>{skill.category}</td>
-                  <td>{skill._count.userSkills}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-
-        <section className="glass-panel chrome-edge overflow-x-auto rounded-2xl p-4">
-          <h2 className="mb-3 font-display text-xl font-semibold">Eşleşmeler</h2>
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Gönderen</th>
-                <th>Alıcı</th>
-                <th>Durum</th>
-                <th>Skor</th>
-              </tr>
-            </thead>
-            <tbody>
-              {overview.matches.map((match) => (
-                <tr key={match.id}>
-                  <td>{match.requester.name}</td>
-                  <td>{match.receiver.name}</td>
-                  <td>{match.status}</td>
-                  <td>{match.score}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+        <AdminConsole
+          currentUserId={session.user.id}
+          users={overview.users}
+          skills={overview.skills}
+          matches={overview.matches}
+          messages={overview.messages}
+        />
       </main>
     </div>
   );

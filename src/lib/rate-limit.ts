@@ -176,4 +176,5 @@ export const MESSAGE_RATE_LIMITS = {
 
 export const ADMIN_RATE_LIMITS = {
   read: { limit: 60, windowMs: 10 * 60 * 1000 },
+  mutate: { limit: 40, windowMs: 10 * 60 * 1000 },
 } as const;

@@ -21,16 +21,24 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
     ...authConfig.callbacks,
     async jwt(params) {
       const token = authConfig.callbacks.jwt(params);
+      if (params.user?.id) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: params.user.id },
+          select: { role: true },
+        });
+        token.role = dbUser?.role ?? "USER";
+      }
       // Oturum güncellemesinde istemcinin gönderdiği veriye güvenilmez;
       // ad ve avatar her zaman veritabanından yeniden okunur.
       if (params.trigger === "update" && token.id) {
         const user = await prisma.user.findUnique({
           where: { id: token.id },
-          select: { name: true, avatarUrl: true },
+          select: { name: true, avatarUrl: true, role: true },
         });
         if (user) {
           token.name = user.name;
           token.picture = user.avatarUrl;
+          token.role = user.role;
         }
       }
       return token;
