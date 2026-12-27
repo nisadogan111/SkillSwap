@@ -1,6 +1,6 @@
 import { prefersReducedMotion } from "@/lib/motion";
 
-const SPARKLE_COLORS = ["#ff4fd8", "#dde3ee", "#e9be63", "#1d6fe0", "#8b5cf6", "#f6f7fb"];
+const SPARKLE_COLORS = ["#e8b4c4", "#eadde4", "#e4c9a0", "#c9a0b0", "#f3d5df", "#f8f1f4"];
 
 function spawnBurst(x: number, y: number, count: number, spread: number) {
   if (typeof document === "undefined" || prefersReducedMotion()) return;

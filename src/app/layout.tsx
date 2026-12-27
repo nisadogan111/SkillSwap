@@ -27,14 +27,21 @@ export const metadata: Metadata = {
   },
   description:
     "Bildiğin beceriyi paylaş, öğrenmek istediğini takas et. SkillSwap, insanların becerilerini birbiriyle takas ettiği bir platformdur.",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    apple: [{ url: "/apple-icon.png", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f7fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#06060b" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f1f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#120c12" },
   ],
 };
 

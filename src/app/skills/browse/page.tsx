@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
+import { BrandMark } from "@/components/brand/brand-mark";
 import { CommunitySkillsDirectory } from "@/components/skills/community-skills-directory";
 import { Button } from "@/components/ui/button";
 import { getCommunitySkillsPage } from "@/lib/skills";
@@ -56,7 +57,7 @@ export default async function SkillBrowsePage({ searchParams }: BrowsePageProps)
     <div className="page-shell gap-8">
       <header className="chrome-bar">
         <Link href="/" className="font-display text-lg font-semibold tracking-tight">
-          SkillSwap
+          <BrandMark />
         </Link>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button asChild variant="ghost" size="sm">

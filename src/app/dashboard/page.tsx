@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
+import { BrandMark } from "@/components/brand/brand-mark";
 import {
   MatchSuggestions,
   MatchSuggestionsSkeleton,
@@ -71,7 +72,7 @@ export default async function DashboardPage() {
     <div className="page-shell">
       <header className="chrome-bar">
         <Link href="/" className="font-display text-lg font-semibold tracking-tight">
-          SkillSwap
+          <BrandMark />
         </Link>
         <div className="flex min-w-0 flex-wrap items-center gap-2 sm:justify-end">
           <ThemeToggle />

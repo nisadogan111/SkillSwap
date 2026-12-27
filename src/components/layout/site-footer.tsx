@@ -1,7 +1,7 @@
 import Link from "next/link";
 
+import { BrandMark } from "@/components/brand/brand-mark";
 import { BeadWave } from "@/components/y2k/bead-wave";
-import { StarLogo } from "@/components/y2k/celestial-motifs";
 
 export function SiteFooter() {
   return (
@@ -9,9 +9,8 @@ export function SiteFooter() {
       <BeadWave className="pointer-events-none absolute inset-x-0 top-0 h-10 opacity-70" />
       <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="space-y-1">
-          <p className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight">
-            <StarLogo className="h-5 w-5" />
-            SkillSwap
+          <p className="font-display text-sm font-semibold tracking-tight">
+            <BrandMark logoClassName="h-5 w-5" />
           </p>
           <p className="max-w-md text-sm text-muted-foreground">
             Bildiğin beceriyi paylaş, öğrenmek istediğini takas et.

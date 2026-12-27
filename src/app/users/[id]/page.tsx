@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { auth } from "@/auth";
+import { BrandMark } from "@/components/brand/brand-mark";
 import { ProfileHeader } from "@/components/profile/profile-header";
 import { ProfileSkillList } from "@/components/profile/profile-skill-list";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,7 @@ export default async function UserProfilePage({ params }: PageProps) {
     <div className="page-shell max-w-3xl gap-8">
       <header className="chrome-bar">
         <Link href="/" className="font-display text-lg font-semibold tracking-tight">
-          SkillSwap
+          <BrandMark />
         </Link>
         {session?.user ? (
           <Button asChild variant="outline" size="sm">

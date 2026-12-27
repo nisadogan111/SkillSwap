@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
+import { BrandMark } from "@/components/brand/brand-mark";
 import { ConversationList } from "@/components/messages/conversation-list";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ export default async function MessagesPage() {
     <div className="page-shell gap-8">
       <header className="chrome-bar">
         <Link href="/" className="font-display text-lg font-semibold tracking-tight">
-          SkillSwap
+          <BrandMark />
         </Link>
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           <NotificationBell initialUnreadCount={unreadNotificationCount} />

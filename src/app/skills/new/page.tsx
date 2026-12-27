@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
+import { BrandMark } from "@/components/brand/brand-mark";
 import { AddSkillForm } from "@/components/skills/add-skill-form";
 import { UserSkillList } from "@/components/skills/user-skill-list";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ export default async function NewSkillPage() {
     <div className="page-shell max-w-3xl gap-8">
       <header className="chrome-bar">
         <Link href="/" className="font-display text-lg font-semibold tracking-tight">
-          SkillSwap
+          <BrandMark />
         </Link>
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="ghost" size="sm">

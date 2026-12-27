@@ -3,7 +3,7 @@ export function BeadWave({ className }: { className?: string }) {
   for (let row = 0; row < 5; row += 1) {
     for (let col = 0; col < 36; col += 1) {
       const wave = Math.sin((col / 36) * Math.PI * 2 + row * 0.45) * 10;
-      const colors = ["#f6f7fb", "#1d6fe0", "#67e8f9", "#dde3ee"];
+      const colors = ["#f8f1f4", "#e8b4c4", "#e4c9a0", "#eadde4"];
       beads.push({
         key: `${row}-${col}`,
         cx: 8 + col * 16 + (row % 2) * 8,

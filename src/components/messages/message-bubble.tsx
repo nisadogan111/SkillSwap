@@ -32,7 +32,7 @@ function StatusTicks({ status }: { status: BubbleStatus }) {
     <svg
       aria-hidden="true"
       viewBox="0 0 20 16"
-      className={cn("h-3.5 w-4", status === "read" && "text-sky-300")}
+      className={cn("h-3.5 w-4", status === "read" && "text-[#e4c9a0]")}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"

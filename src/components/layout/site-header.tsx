@@ -1,8 +1,8 @@
 import Link from "next/link";
 
+import { BrandMark } from "@/components/brand/brand-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { StarLogo } from "@/components/y2k/celestial-motifs";
 
 type SiteHeaderProps = {
   isAuthenticated?: boolean;
@@ -17,10 +17,9 @@ export function SiteHeader({
     <header className="glass-panel chrome-edge rhinestone-edge flex items-center justify-between gap-3 rounded-full px-4 py-2">
       <Link
         href="/"
-        className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight transition-opacity hover:opacity-80"
+        className="font-display text-lg font-semibold tracking-tight transition-opacity hover:opacity-80"
       >
-        <StarLogo className="h-7 w-7 puffy-star" />
-        SkillSwap
+        <BrandMark />
       </Link>
       <nav className="flex min-w-0 flex-wrap items-center justify-end gap-2">
         <ThemeToggle />

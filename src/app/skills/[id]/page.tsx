@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/auth";
+import { BrandMark } from "@/components/brand/brand-mark";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { SkillTypeBadge } from "@/components/skills/skill-type-badge";
 import { SwapRequestButton } from "@/components/skills/swap-request-button";
@@ -62,7 +63,7 @@ export default async function SkillDetailPage({ params }: PageProps) {
     <div className="page-shell max-w-4xl gap-8">
       <header className="chrome-bar">
         <Link href="/" className="font-display text-lg font-semibold tracking-tight">
-          SkillSwap
+          <BrandMark />
         </Link>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button asChild variant="ghost" size="sm">

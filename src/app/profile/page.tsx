@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
+import { BrandMark } from "@/components/brand/brand-mark";
 import { ProfileEditForm } from "@/components/profile/profile-edit-form";
 import { ProfileHeader } from "@/components/profile/profile-header";
 import { ProfileSkillList } from "@/components/profile/profile-skill-list";
@@ -29,7 +30,7 @@ export default async function MyProfilePage() {
     <div className="page-shell max-w-3xl gap-8">
       <header className="chrome-bar">
         <Link href="/" className="font-display text-lg font-semibold tracking-tight">
-          SkillSwap
+          <BrandMark />
         </Link>
         <div className="flex items-center gap-2">
           <Button asChild variant="ghost" size="sm">
