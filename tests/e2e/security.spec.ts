@@ -32,7 +32,7 @@ test.describe("OWASP A05 — güvenlik başlıkları", () => {
 });
 
 test.describe("OWASP A01 — erişim kontrolü (oturumsuz)", () => {
-  for (const path of ["/dashboard", "/profile", "/skills", "/matches", "/messages", "/messages/abc", "/admin"]) {
+  for (const path of ["/dashboard", "/profile", "/skills", "/skills/browse", "/matches", "/messages", "/messages/abc", "/admin"]) {
     test(`${path} → /login'e yönlendirir`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveURL(/\/login\?callbackUrl=/);

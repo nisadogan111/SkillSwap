@@ -9,7 +9,7 @@ import {
 } from "@/lib/api";
 import { invalidateMatchSuggestions } from "@/lib/match-algorithm";
 import { getMatchForParticipant, respondToMatch } from "@/lib/matches";
-import { MATCH_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
+import { MATCH_RATE_LIMITS, consumeRateLimit } from "@/lib/rate-limit";
 import { isValidId } from "@/lib/skills";
 import { matchActionSchema, type MatchAction } from "@/lib/validations/match";
 
@@ -38,7 +38,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
   }
   const userId = session.user.id;
 
-  const limit = rateLimit(`match-read:${userId}`, MATCH_RATE_LIMITS.read);
+  const limit = await consumeRateLimit(`match-read:${userId}`, MATCH_RATE_LIMITS.read);
   if (!limit.success) return rateLimitResponse(limit.retryAfterSeconds);
 
   if (!isValidId(params.id)) return errorResponse(404, NOT_FOUND_MESSAGE);
@@ -70,7 +70,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   }
   const userId = session.user.id;
 
-  const limit = rateLimit(`match-respond:${userId}`, MATCH_RATE_LIMITS.respond);
+  const limit = await consumeRateLimit(`match-respond:${userId}`, MATCH_RATE_LIMITS.respond);
   if (!limit.success) return rateLimitResponse(limit.retryAfterSeconds);
 
   if (!isValidId(params.id)) return errorResponse(404, NOT_FOUND_MESSAGE);

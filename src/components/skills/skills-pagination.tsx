@@ -13,6 +13,7 @@ type SkillsPaginationProps = {
   total: number;
   limit: number;
   filters: Omit<SkillsListParams, "page">;
+  basePath?: string;
 };
 
 export function SkillsPagination({
@@ -21,13 +22,14 @@ export function SkillsPagination({
   total,
   limit,
   filters,
+  basePath = "/skills",
 }: SkillsPaginationProps) {
   if (totalPages <= 1) return null;
 
   const from = (page - 1) * limit + 1;
   const to = Math.min(page * limit, total);
   const hrefFor = (target: number) =>
-    buildSkillsHref({ ...filters, page: target });
+    buildSkillsHref({ ...filters, page: target }, basePath);
 
   return (
     <nav

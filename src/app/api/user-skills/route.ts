@@ -10,7 +10,7 @@ import {
 } from "@/lib/api";
 import { invalidateMatchSuggestions } from "@/lib/match-algorithm";
 import { prisma } from "@/lib/prisma";
-import { SKILL_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
+import { SKILL_RATE_LIMITS, consumeRateLimit } from "@/lib/rate-limit";
 import { MAX_USER_SKILLS, SKILL_TYPE_LABELS } from "@/lib/skill-options";
 import { getUserSkillsPage, userSkillSelect } from "@/lib/skills";
 import {
@@ -33,6 +33,12 @@ export async function GET(request: Request) {
     q: searchParams.get("q") ?? undefined,
   });
   if (!parsed.success) return validationErrorResponse(parsed.error);
+
+  const limit = await consumeRateLimit(
+    `user-skill-read:${session.user.id}`,
+    SKILL_RATE_LIMITS.readUserSkill
+  );
+  if (!limit.success) return rateLimitResponse(limit.retryAfterSeconds);
 
   try {
     const { items, pagination, summary } = await getUserSkillsPage(
@@ -58,7 +64,7 @@ export async function POST(request: Request) {
   }
   const userId = session.user.id;
 
-  const limit = rateLimit(
+  const limit = await consumeRateLimit(
     `user-skill-mutate:${userId}`,
     SKILL_RATE_LIMITS.mutateUserSkill
   );

@@ -36,6 +36,20 @@ export async function listNotifications(
   userId: string,
   { cursor, limit }: { cursor?: string; limit: number }
 ): Promise<NotificationsPage> {
+  if (cursor) {
+    const ownedCursor = await prisma.notification.findFirst({
+      where: { id: cursor, userId },
+      select: { id: true },
+    });
+    if (!ownedCursor) {
+      return {
+        items: [],
+        nextCursor: null,
+        unreadCount: await getUnreadNotificationCount(userId),
+      };
+    }
+  }
+
   const [rows, unreadCount] = await Promise.all([
     prisma.notification.findMany({
       where: { userId },

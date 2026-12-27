@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 
 import { auth } from "@/auth";
 import { ProfileHeader } from "@/components/profile/profile-header";
+import { ProfileSkillList } from "@/components/profile/profile-skill-list";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getPublicProfile } from "@/lib/profile";
+import { getUserSkills } from "@/lib/skills";
 
 type PageProps = { params: { id: string } };
 
@@ -30,6 +32,7 @@ export default async function UserProfilePage({ params }: PageProps) {
   if (!profile) notFound();
 
   const isOwner = session?.user?.id === profile.id;
+  const skills = await getUserSkills(profile.id);
 
   return (
     <div className="page-shell max-w-3xl gap-8">
@@ -48,7 +51,7 @@ export default async function UserProfilePage({ params }: PageProps) {
         )}
       </header>
 
-      <main>
+      <main className="flex flex-col gap-6">
         <Card>
           <CardContent className="p-6">
             <ProfileHeader
@@ -63,6 +66,20 @@ export default async function UserProfilePage({ params }: PageProps) {
             />
           </CardContent>
         </Card>
+        <ProfileSkillList
+          isOwner={isOwner}
+          skills={skills.map(({ id, type, level, notes, skill }) => ({
+            id,
+            type,
+            level,
+            notes,
+            skill: {
+              name: skill.name,
+              category: skill.category,
+              description: skill.description,
+            },
+          }))}
+        />
       </main>
     </div>
   );

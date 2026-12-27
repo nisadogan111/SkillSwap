@@ -8,7 +8,7 @@ import {
   validationErrorResponse,
 } from "@/lib/api";
 import { listMessages, sendMessage } from "@/lib/messages";
-import { MESSAGE_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
+import { MESSAGE_RATE_LIMITS, consumeRateLimit } from "@/lib/rate-limit";
 import { isValidId } from "@/lib/skills";
 import { messagesQuerySchema, sendMessageSchema } from "@/lib/validations/message";
 
@@ -28,7 +28,7 @@ export async function GET(request: Request, { params }: RouteContext) {
   }
   const userId = session.user.id;
 
-  const limit = rateLimit(`message-read:${userId}`, MESSAGE_RATE_LIMITS.read);
+  const limit = await consumeRateLimit(`message-read:${userId}`, MESSAGE_RATE_LIMITS.read);
   if (!limit.success) return rateLimitResponse(limit.retryAfterSeconds);
 
   if (!isValidId(params.id)) return errorResponse(404, NOT_FOUND_MESSAGE);
@@ -57,7 +57,7 @@ export async function POST(request: Request, { params }: RouteContext) {
   }
   const userId = session.user.id;
 
-  const limit = rateLimit(`message-send:${userId}`, MESSAGE_RATE_LIMITS.send);
+  const limit = await consumeRateLimit(`message-send:${userId}`, MESSAGE_RATE_LIMITS.send);
   if (!limit.success) return rateLimitResponse(limit.retryAfterSeconds);
 
   if (!isValidId(params.id)) return errorResponse(404, NOT_FOUND_MESSAGE);

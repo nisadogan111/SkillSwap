@@ -12,8 +12,8 @@ import { prisma } from "@/lib/prisma";
 import {
   PUBLIC_RATE_LIMITS,
   SKILL_RATE_LIMITS,
+  consumeRateLimit,
   getClientIp,
-  rateLimit,
 } from "@/lib/rate-limit";
 import { slugifySkillName } from "@/lib/skill-options";
 import { skillSelect } from "@/lib/skills";
@@ -31,7 +31,7 @@ function findExistingSkill(name: string, slug: string) {
 }
 
 export async function GET(request: Request) {
-  const limit = rateLimit(
+  const limit = await consumeRateLimit(
     `public-read:${getClientIp(request.headers)}`,
     PUBLIC_RATE_LIMITS.read
   );
@@ -79,7 +79,7 @@ export async function POST(request: Request) {
     return errorResponse(401, "Bu işlem için giriş yapmalısınız.");
   }
 
-  const limit = rateLimit(
+  const limit = await consumeRateLimit(
     `skill-create:${session.user.id}`,
     SKILL_RATE_LIMITS.createSkill
   );

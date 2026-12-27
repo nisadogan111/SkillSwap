@@ -35,6 +35,16 @@ export const authConfig = {
     maxAge: 7 * 24 * 60 * 60,
     updateAge: 24 * 60 * 60,
   },
+  cookies: {
+    sessionToken: {
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: process.env.NODE_ENV === "production",
+      },
+    },
+  },
   providers: [],
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
@@ -62,6 +72,9 @@ export const authConfig = {
     jwt({ token, user }) {
       if (user?.id) {
         token.id = user.id;
+      }
+      if (user && "role" in user && (user.role === "ADMIN" || user.role === "USER")) {
+        token.role = user.role;
       }
       return token;
     },

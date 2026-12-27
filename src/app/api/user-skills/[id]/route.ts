@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 
 import { auth } from "@/auth";
 import {
+  assertSameOrigin,
   errorResponse,
   rateLimitResponse,
   readJsonBody,
@@ -10,7 +11,7 @@ import {
 } from "@/lib/api";
 import { invalidateMatchSuggestions } from "@/lib/match-algorithm";
 import { prisma } from "@/lib/prisma";
-import { SKILL_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
+import { SKILL_RATE_LIMITS, consumeRateLimit } from "@/lib/rate-limit";
 import { isValidId, userSkillSelect } from "@/lib/skills";
 import { updateUserSkillSchema } from "@/lib/validations/skill";
 
@@ -28,7 +29,7 @@ async function requireUser(): Promise<AuthResult> {
       response: errorResponse(401, "Bu işlem için giriş yapmalısınız."),
     };
   }
-  const limit = rateLimit(
+  const limit = await consumeRateLimit(
     `user-skill-mutate:${session.user.id}`,
     SKILL_RATE_LIMITS.mutateUserSkill
   );
@@ -77,7 +78,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   }
 }
 
-export async function DELETE(_request: Request, { params }: RouteContext) {
+export async function DELETE(request: Request, { params }: RouteContext) {
+  const originError = assertSameOrigin(request);
+  if (originError) return originError;
+
   const authResult = await requireUser();
   if (!authResult.ok) return authResult.response;
 

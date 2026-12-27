@@ -7,7 +7,7 @@ import {
   validationErrorResponse,
 } from "@/lib/api";
 import { getMatchSuggestions } from "@/lib/match-algorithm";
-import { MATCH_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
+import { MATCH_RATE_LIMITS, consumeRateLimit } from "@/lib/rate-limit";
 import { matchSuggestionsQuerySchema } from "@/lib/validations/match";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   }
   const userId = session.user.id;
 
-  const limit = rateLimit(`match-read:${userId}`, MATCH_RATE_LIMITS.read);
+  const limit = await consumeRateLimit(`match-read:${userId}`, MATCH_RATE_LIMITS.read);
   if (!limit.success) return rateLimitResponse(limit.retryAfterSeconds);
 
   const { searchParams } = new URL(request.url);

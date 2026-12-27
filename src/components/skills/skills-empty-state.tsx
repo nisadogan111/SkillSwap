@@ -6,11 +6,13 @@ import { Card, CardContent } from "@/components/ui/card";
 type SkillsEmptyStateProps = {
   isFiltered?: boolean;
   query?: string;
+  clearHref?: string;
 };
 
 export function SkillsEmptyState({
   isFiltered = false,
   query,
+  clearHref = "/skills",
 }: SkillsEmptyStateProps) {
   if (isFiltered) {
     return (
@@ -41,11 +43,12 @@ export function SkillsEmptyState({
             </h2>
             <p className="text-sm text-muted-foreground">
               Farklı bir kelime deneyebilir, kategori veya beceri türünü
-              değiştirebilir ya da tüm becerilerini görüntüleyebilirsin.
+              değiştirebilir ya da filtreleri temizleyerek tüm kayıtları
+              görüntüleyebilirsin.
             </p>
           </div>
           <Button asChild variant="outline">
-            <Link href="/skills" scroll={false}>
+            <Link href={clearHref} scroll={false}>
               Filtreleri temizle
             </Link>
           </Button>

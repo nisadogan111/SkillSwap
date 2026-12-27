@@ -17,10 +17,21 @@ import { InteractiveCard } from "@/components/y2k/interactive-card";
 import { logoutUser } from "@/lib/actions/auth";
 import { getAdminOverview, userIsAdmin } from "@/lib/admin";
 
-export const metadata: Metadata = {
-  title: "Yönetici Kontrol Paneli",
-  description: "SkillSwap sistem geneli yönetim paneli.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const session = await auth();
+  if (session?.user?.id && !(await userIsAdmin(session.user.id))) {
+    // Sayfa gövdesindeki notFound() akış başladıktan sonra 200 bırakabiliyor;
+    // metadata aşamasında kesmek gerçek 404 durum kodunu korur.
+    notFound();
+  }
+  if (!session?.user?.id) {
+    return { title: "Sayfa bulunamadı" };
+  }
+  return {
+    title: "Yönetici Kontrol Paneli",
+    description: "SkillSwap sistem geneli yönetim paneli.",
+  };
+}
 
 export default async function AdminPage() {
   const session = await auth();
@@ -46,7 +57,7 @@ export default async function AdminPage() {
         <div className="flex flex-wrap items-center justify-end gap-2">
           <ThemeToggle />
           <Button asChild variant="outline" size="sm">
-            <Link href="/skills">Katalog</Link>
+            <Link href="/skills/browse">Katalog</Link>
           </Button>
           <form action={logoutUser}>
             <Button type="submit" variant="outline" size="sm">

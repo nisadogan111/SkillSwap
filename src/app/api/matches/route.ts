@@ -14,7 +14,7 @@ import {
 } from "@/lib/match-algorithm";
 import { getMatchHistory, matchSummarySelect } from "@/lib/matches";
 import { prisma } from "@/lib/prisma";
-import { MATCH_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
+import { MATCH_RATE_LIMITS, consumeRateLimit } from "@/lib/rate-limit";
 import { isValidId } from "@/lib/skills";
 import {
   createMatchSchema,
@@ -32,7 +32,7 @@ export async function GET(request: Request) {
   }
   const userId = session.user.id;
 
-  const limit = rateLimit(`match-read:${userId}`, MATCH_RATE_LIMITS.read);
+  const limit = await consumeRateLimit(`match-read:${userId}`, MATCH_RATE_LIMITS.read);
   if (!limit.success) return rateLimitResponse(limit.retryAfterSeconds);
 
   const { searchParams } = new URL(request.url);
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
   }
 
   const requesterId = session.user.id;
-  const limit = rateLimit(`match-create:${requesterId}`, MATCH_RATE_LIMITS.create);
+  const limit = await consumeRateLimit(`match-create:${requesterId}`, MATCH_RATE_LIMITS.create);
   if (!limit.success) {
     return rateLimitResponse(limit.retryAfterSeconds);
   }

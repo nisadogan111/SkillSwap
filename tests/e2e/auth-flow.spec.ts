@@ -91,18 +91,15 @@ test.describe("Uçtan uca oturum akışı", () => {
     await expect(page.getByRole("tab", { name: "Kullanıcılar" })).toBeVisible();
   });
 
-  test("normal kullanıcı /admin sayfasında 404 görür", async ({ page }, testInfo) => {
-    const email = `e2e-user-${testInfo.project.name}-${Date.now()}@example.com`;
-
-    await page.goto("/register");
-    await page.getByLabel("Ad soyad").fill("E2E User");
-    await page.getByLabel("E-posta").fill(email);
-    await page.getByLabel("Şifre", { exact: true }).fill("e2eTest123");
-    await page.getByLabel("Şifre tekrarı").fill("e2eTest123");
-    await page.getByRole("button", { name: "Kayıt ol" }).click();
+  test("normal kullanıcı /admin sayfasında 404 görür", async ({ page }) => {
+    await page.goto("/login");
+    await page.getByLabel("E-posta").fill("ayse@skillswap.dev");
+    await page.getByLabel("Şifre", { exact: true }).fill("SkillSwap123!");
+    await page.getByRole("button", { name: "Giriş yap" }).click();
     await expect(page).toHaveURL(/\/dashboard/, { timeout: 15_000 });
 
     const response = await page.goto("/admin");
     expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "Sayfa bulunamadı" })).toBeVisible();
   });
 });

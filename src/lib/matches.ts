@@ -256,9 +256,23 @@ export async function getMatchHistory(
   userId: string,
   { status, direction, cursor, limit }: MatchHistoryQuery
 ): Promise<MatchHistoryPage> {
+  const participantWhere = participantFilter(userId, direction);
+
+  // Cursor yalnızca görüntüleyenin kendi eşleşmesine aitse kullanılır; başka kaydın
+  // kimliği sayfalama üzerinden varlık sızdırmaz.
+  if (cursor) {
+    const ownedCursor = await prisma.match.findFirst({
+      where: { id: cursor, ...participantWhere },
+      select: { id: true },
+    });
+    if (!ownedCursor) {
+      return { items: [], nextCursor: null };
+    }
+  }
+
   const rows = await prisma.match.findMany({
     where: {
-      ...participantFilter(userId, direction),
+      ...participantWhere,
       ...(status ? { status } : {}),
     },
     select: matchDetailSelect,

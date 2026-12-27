@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import {
+  assertSameOrigin,
   errorResponse,
   rateLimitResponse,
   readJsonBody,
@@ -68,5 +69,35 @@ describe("hata yanıtları", () => {
     expect(response.status).toBe(400);
     expect(body.fieldErrors).toEqual({ name: ["Kısa"] });
     expect(JSON.stringify(body)).not.toMatch(/stack|at Object/);
+  });
+});
+
+describe("assertSameOrigin", () => {
+  it("Origin yoksa isteği geçirir (JSON Content-Type koruması kalır)", () => {
+    const request = new Request("http://localhost:3000/api/test", {
+      method: "POST",
+      headers: { host: "localhost:3000" },
+    });
+    expect(assertSameOrigin(request)).toBeNull();
+  });
+
+  it("aynı kökenden gelen Origin'i kabul eder", () => {
+    const request = new Request("http://localhost:3000/api/test", {
+      method: "POST",
+      headers: { host: "localhost:3000", origin: "http://localhost:3000" },
+    });
+    expect(assertSameOrigin(request)).toBeNull();
+  });
+
+  it("yabancı Origin'i 403 ile reddeder", async () => {
+    const request = new Request("http://localhost:3000/api/test", {
+      method: "POST",
+      headers: { host: "localhost:3000", origin: "https://evil.example" },
+    });
+    const response = assertSameOrigin(request);
+    expect(response?.status).toBe(403);
+    await expect(response?.json()).resolves.toEqual({
+      error: "Geçersiz istek kaynağı.",
+    });
   });
 });

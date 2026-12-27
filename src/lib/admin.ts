@@ -60,7 +60,7 @@ const LIST_LIMIT = 100;
 export async function getAdminStats() {
   const [users, skills, matches, messages, admins] = await Promise.all([
     prisma.user.count(),
-    prisma.skill.count(),
+    prisma.userSkill.count(),
     prisma.match.count(),
     prisma.message.count(),
     prisma.user.count({ where: { role: "ADMIN" } }),

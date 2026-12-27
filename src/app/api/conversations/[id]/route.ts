@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { errorResponse, rateLimitResponse } from "@/lib/api";
 import { getConversationForParticipant } from "@/lib/messages";
-import { MESSAGE_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
+import { MESSAGE_RATE_LIMITS, consumeRateLimit } from "@/lib/rate-limit";
 import { isValidId } from "@/lib/skills";
 
 type RouteContext = { params: { id: string } };
@@ -18,7 +18,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
   }
   const userId = session.user.id;
 
-  const limit = rateLimit(`message-read:${userId}`, MESSAGE_RATE_LIMITS.read);
+  const limit = await consumeRateLimit(`message-read:${userId}`, MESSAGE_RATE_LIMITS.read);
   if (!limit.success) return rateLimitResponse(limit.retryAfterSeconds);
 
   if (!isValidId(params.id)) return errorResponse(404, NOT_FOUND_MESSAGE);

@@ -60,6 +60,9 @@ export default async function SkillsPage({ searchParams }: SkillsPageProps) {
         </Link>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button asChild variant="ghost" size="sm">
+            <Link href="/skills/browse">Beceri ara</Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
             <Link href="/profile">Profilim</Link>
           </Button>
           <Button asChild variant="outline" size="sm">

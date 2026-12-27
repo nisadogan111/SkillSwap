@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { errorResponse, rateLimitResponse } from "@/lib/api";
 import { getUnreadNotificationCount } from "@/lib/notifications";
-import { NOTIFICATION_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
+import { NOTIFICATION_RATE_LIMITS, consumeRateLimit } from "@/lib/rate-limit";
 
 // Bildirim zilinin periyodik olarak sorguladığı hafif uç nokta (tek COUNT sorgusu).
 export async function GET() {
@@ -13,7 +13,7 @@ export async function GET() {
   }
   const userId = session.user.id;
 
-  const limit = rateLimit(`notification-read:${userId}`, NOTIFICATION_RATE_LIMITS.read);
+  const limit = await consumeRateLimit(`notification-read:${userId}`, NOTIFICATION_RATE_LIMITS.read);
   if (!limit.success) return rateLimitResponse(limit.retryAfterSeconds);
 
   try {

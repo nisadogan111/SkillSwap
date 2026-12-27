@@ -115,7 +115,7 @@ export default async function HomePage() {
                 <div className="flex flex-col gap-3 sm:flex-row">
                   {session?.user ? (
                     <Button size="lg" asChild>
-                      <Link href="/dashboard">Panele git</Link>
+                      <Link href={isAdmin ? "/admin" : "/dashboard"}>Panele git</Link>
                     </Button>
                   ) : (
                     <Button size="lg" asChild>
@@ -220,8 +220,8 @@ export default async function HomePage() {
                 </h2>
               </div>
               <Button variant="outline" asChild>
-                <Link href={session?.user ? "/skills" : "/register"}>
-                  {session?.user ? "Becerilerime git" : "Sen de katıl"}
+                <Link href={session?.user ? "/skills/browse" : "/register"}>
+                  {session?.user ? "Becerileri ara" : "Sen de katıl"}
                 </Link>
               </Button>
             </div>

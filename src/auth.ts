@@ -78,6 +78,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
             name: true,
             avatarUrl: true,
             passwordHash: true,
+            role: true,
           },
         });
 
@@ -92,6 +93,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
           email: user.email,
           name: user.name,
           image: user.avatarUrl,
+          role: user.role,
         };
       },
     }),

@@ -9,6 +9,10 @@ Teknoloji: Next.js 14.2 (App Router), TypeScript 5.4, Tailwind CSS 3.4, shadcn/u
 
 B aşaması proje raporu: [PROJE_MAKALESI.md](./PROJE_MAKALESI.md)
 
+## Son kontrol ve güvenlik
+
+Son aşama senaryo, arayüz ve güvenlik raporu: [SON_KONTROL_VE_GUVENLIK_RAPORU.md](./SON_KONTROL_VE_GUVENLIK_RAPORU.md)
+
 ## Canlı Demo URL
 
 [https://skill-swap-seven-navy.vercel.app](https://skill-swap-seven-navy.vercel.app)

@@ -22,7 +22,7 @@ const mocks = vi.hoisted(() => ({
       delete: vi.fn(),
     },
     skill: { count: vi.fn() },
-    userSkill: { findMany: vi.fn(), delete: vi.fn() },
+    userSkill: { count: vi.fn(), findMany: vi.fn(), delete: vi.fn() },
     match: { count: vi.fn(), findMany: vi.fn() },
     message: { count: vi.fn(), findMany: vi.fn() },
   },
@@ -124,7 +124,7 @@ describe("admin API işlemleri", () => {
     mocks.prisma.user.count.mockImplementation(async (args?: { where?: { role?: string } }) =>
       args?.where?.role === "ADMIN" ? 1 : 19
     );
-    mocks.prisma.skill.count.mockResolvedValue(24);
+    mocks.prisma.userSkill.count.mockResolvedValue(24);
     mocks.prisma.match.count.mockResolvedValue(10);
     mocks.prisma.message.count.mockResolvedValue(8);
     mocks.prisma.user.findMany.mockResolvedValue([]);

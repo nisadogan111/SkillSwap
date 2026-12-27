@@ -12,7 +12,7 @@ import {
   listNotifications,
   markNotificationsRead,
 } from "@/lib/notifications";
-import { NOTIFICATION_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
+import { NOTIFICATION_RATE_LIMITS, consumeRateLimit } from "@/lib/rate-limit";
 import {
   markNotificationsReadSchema,
   notificationsQuerySchema,
@@ -28,7 +28,7 @@ export async function GET(request: Request) {
   }
   const userId = session.user.id;
 
-  const limit = rateLimit(`notification-read:${userId}`, NOTIFICATION_RATE_LIMITS.read);
+  const limit = await consumeRateLimit(`notification-read:${userId}`, NOTIFICATION_RATE_LIMITS.read);
   if (!limit.success) return rateLimitResponse(limit.retryAfterSeconds);
 
   const { searchParams } = new URL(request.url);
@@ -53,7 +53,7 @@ export async function PATCH(request: Request) {
   }
   const userId = session.user.id;
 
-  const limit = rateLimit(
+  const limit = await consumeRateLimit(
     `notification-mutate:${userId}`,
     NOTIFICATION_RATE_LIMITS.mutate
   );

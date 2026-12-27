@@ -21,6 +21,12 @@ describe("buildSkillsHref", () => {
       "/skills?type=LEARN&category=Yabanc%C4%B1+Dil"
     );
   });
+
+  it("katalog yolunu korur", () => {
+    expect(buildSkillsHref({ q: "python" }, "/skills/browse")).toBe(
+      "/skills/browse?q=python"
+    );
+  });
 });
 
 describe("getPageItems", () => {

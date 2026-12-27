@@ -31,6 +31,8 @@ type SkillsFilterPanelProps = {
   };
   isPending: boolean;
   onChange: (next: Filters, options?: { replace?: boolean }) => void;
+  basePath?: string;
+  searchLabel?: string;
 };
 
 export function SkillsFilterPanel({
@@ -38,6 +40,8 @@ export function SkillsFilterPanel({
   summary,
   isPending,
   onChange,
+  basePath = "/skills",
+  searchLabel = "Becerilerinde ara",
 }: SkillsFilterPanelProps) {
   const [query, setQuery] = React.useState(filters.q ?? "");
   const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
@@ -116,7 +120,7 @@ export function SkillsFilterPanel({
         className="relative"
       >
         <label htmlFor="skill-search" className="sr-only">
-          Becerilerinde ara
+          {searchLabel}
         </label>
         <svg
           aria-hidden="true"
@@ -228,7 +232,7 @@ export function SkillsFilterPanel({
             size="sm"
             className="h-7 px-2 underline-offset-4 hover:underline"
           >
-            <Link href="/skills" scroll={false}>
+            <Link href={basePath} scroll={false}>
               Filtreleri temizle
             </Link>
           </Button>

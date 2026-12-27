@@ -103,6 +103,9 @@ export default async function DashboardPage() {
             </Link>
           </Button>
           <Button asChild variant="ghost" size="sm">
+            <Link href="/skills/browse">Beceri ara</Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
             <Link href="/skills">Becerilerim</Link>
           </Button>
           <Button asChild variant="ghost" size="sm">
@@ -174,6 +177,9 @@ export default async function DashboardPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Button asChild>
               <Link href="/skills/new">Beceri ekle</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/skills/browse">Beceri ara</Link>
             </Button>
             <Button asChild variant="outline">
               <Link href="/matches">Eşleşmelerime bak</Link>

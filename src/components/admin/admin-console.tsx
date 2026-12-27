@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useToast } from "@/components/ui/toast";
 import type {
@@ -219,6 +220,13 @@ export function AdminConsole({
             </p>
           </div>
 
+          {users.length === 0 ? (
+            <EmptyState
+              title="Kayıtlı kullanıcı yok"
+              description="Yeni üyeler kayıt oldukça burada listelenir."
+            />
+          ) : (
+          <>
           <div className="hidden overflow-x-auto md:block">
             <table className="admin-table">
               <thead>
@@ -285,6 +293,8 @@ export function AdminConsole({
               </li>
             ))}
           </ul>
+          </>
+          )}
         </div>
       ) : null}
 
@@ -307,6 +317,13 @@ export function AdminConsole({
             </p>
           </div>
 
+          {skills.length === 0 ? (
+            <EmptyState
+              title="Beceri kaydı yok"
+              description="Kullanıcılar beceri ekledikçe burada görünür."
+            />
+          ) : (
+          <>
           <div className="hidden overflow-x-auto md:block">
             <table className="admin-table">
               <thead>
@@ -374,6 +391,8 @@ export function AdminConsole({
               </li>
             ))}
           </ul>
+          </>
+          )}
         </div>
       ) : null}
 
@@ -390,6 +409,13 @@ export function AdminConsole({
               Sistemdeki son takas istekleri.
             </p>
           </div>
+          {matches.length === 0 ? (
+            <EmptyState
+              title="Eşleşme kaydı yok"
+              description="Takas istekleri oluştukça burada listelenir."
+            />
+          ) : (
+          <>
           <div className="hidden overflow-x-auto md:block">
             <table className="admin-table">
               <thead>
@@ -427,6 +453,8 @@ export function AdminConsole({
               </li>
             ))}
           </ul>
+          </>
+          )}
         </div>
       ) : null}
 
@@ -443,6 +471,13 @@ export function AdminConsole({
               Son gönderilen sistem mesajlarının özeti.
             </p>
           </div>
+          {messages.length === 0 ? (
+            <EmptyState
+              title="Mesaj kaydı yok"
+              description="Kabul edilen eşleşmelerde mesajlaşmalar burada özetlenir."
+            />
+          ) : (
+          <>
           <div className="hidden overflow-x-auto md:block">
             <table className="admin-table">
               <thead>
@@ -481,6 +516,8 @@ export function AdminConsole({
               </li>
             ))}
           </ul>
+          </>
+          )}
         </div>
       ) : null}
     </section>

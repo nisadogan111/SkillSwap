@@ -66,6 +66,9 @@ export default async function SkillDetailPage({ params }: PageProps) {
         </Link>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button asChild variant="ghost" size="sm">
+            <Link href="/skills/browse">Beceri ara</Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
             <Link href="/skills">Becerilerim</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
@@ -77,7 +80,9 @@ export default async function SkillDetailPage({ params }: PageProps) {
       <main className="flex flex-1 flex-col gap-6">
         <div>
           <Button asChild variant="ghost" size="sm" className="-ml-3">
-            <Link href="/skills">&larr; Becerilere dön</Link>
+            <Link href={isOwner ? "/skills" : "/skills/browse"}>
+              &larr; {isOwner ? "Becerilerime dön" : "Aramaya dön"}
+            </Link>
           </Button>
         </div>
 

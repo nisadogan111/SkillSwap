@@ -32,6 +32,34 @@ export type UserSkillDto = Prisma.UserSkillGetPayload<{
   select: typeof userSkillSelect;
 }>;
 
+export const communitySkillSelect = {
+  id: true,
+  type: true,
+  level: true,
+  notes: true,
+  createdAt: true,
+  skill: {
+    select: {
+      id: true,
+      name: true,
+      category: true,
+      description: true,
+    },
+  },
+  user: {
+    select: {
+      id: true,
+      name: true,
+      avatarUrl: true,
+      location: true,
+    },
+  },
+} satisfies Prisma.UserSkillSelect;
+
+export type CommunitySkillDto = Prisma.UserSkillGetPayload<{
+  select: typeof communitySkillSelect;
+}>;
+
 export const userSkillDetailSelect = {
   id: true,
   type: true,
@@ -148,6 +176,67 @@ export async function getUserSkillsPage(
           where,
           select: userSkillSelect,
           orderBy: [{ skill: { category: "asc" } }, { createdAt: "desc" }],
+          skip: (page - 1) * limit,
+          take: limit,
+        });
+
+  return {
+    items,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages,
+    },
+    summary: {
+      totalAll,
+      teachCount,
+      learnCount,
+    },
+  };
+}
+
+// Topluluk kataloğu: oturumdaki kullanıcının kendi kayıtları hariç, diğer kişilerin
+// "Biliyorum / Öğrenmek istiyorum" becerileri. Arama sanitize edilmiş q ile yapılır.
+export async function getCommunitySkillsPage(
+  viewerId: string,
+  options: GetUserSkillsPageOptions = {}
+) {
+  const limit = options.limit ?? USER_SKILLS_DEFAULT_LIMIT;
+  const requestedPage = options.page ?? 1;
+
+  const where: Prisma.UserSkillWhereInput = {
+    userId: { not: viewerId },
+    ...(options.type ? { type: options.type } : {}),
+    ...(options.category ? { skill: { category: options.category } } : {}),
+    ...(options.q ? { AND: [buildSearchFilter(options.q)] } : {}),
+  };
+
+  const [total, typeCounts] = await Promise.all([
+    prisma.userSkill.count({ where }),
+    prisma.userSkill.groupBy({
+      by: ["type"],
+      where: { userId: { not: viewerId } },
+      _count: { _all: true },
+    }),
+  ]);
+
+  const teachCount =
+    typeCounts.find((entry) => entry.type === "TEACH")?._count._all ?? 0;
+  const learnCount =
+    typeCounts.find((entry) => entry.type === "LEARN")?._count._all ?? 0;
+  const totalAll = teachCount + learnCount;
+
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const page = Math.min(Math.max(1, requestedPage), totalPages);
+
+  const items =
+    total === 0
+      ? []
+      : await prisma.userSkill.findMany({
+          where,
+          select: communitySkillSelect,
+          orderBy: [{ skill: { name: "asc" } }, { createdAt: "desc" }],
           skip: (page - 1) * limit,
           take: limit,
         });

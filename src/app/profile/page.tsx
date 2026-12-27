@@ -5,9 +5,11 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { ProfileEditForm } from "@/components/profile/profile-edit-form";
 import { ProfileHeader } from "@/components/profile/profile-header";
+import { ProfileSkillList } from "@/components/profile/profile-skill-list";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getPublicProfile } from "@/lib/profile";
+import { getUserSkills } from "@/lib/skills";
 
 export const metadata: Metadata = {
   title: "Profilim",
@@ -21,6 +23,7 @@ export default async function MyProfilePage() {
   const profile = await getPublicProfile(session.user.id);
   // JWT geçerli ama kullanıcı silinmişse oturum anlamsızdır.
   if (!profile) redirect("/login");
+  const skills = await getUserSkills(profile.id);
 
   return (
     <div className="page-shell max-w-3xl gap-8">
@@ -60,6 +63,21 @@ export default async function MyProfilePage() {
             location: profile.location,
             avatarUrl: profile.avatarUrl,
           }}
+        />
+
+        <ProfileSkillList
+          isOwner
+          skills={skills.map(({ id, type, level, notes, skill }) => ({
+            id,
+            type,
+            level,
+            notes,
+            skill: {
+              name: skill.name,
+              category: skill.category,
+              description: skill.description,
+            },
+          }))}
         />
       </main>
     </div>

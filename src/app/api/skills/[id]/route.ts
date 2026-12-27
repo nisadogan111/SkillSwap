@@ -3,13 +3,14 @@ import { Prisma } from "@prisma/client";
 
 import { auth } from "@/auth";
 import {
+  assertSameOrigin,
   errorResponse,
   rateLimitResponse,
   readJsonBody,
   validationErrorResponse,
 } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
-import { SKILL_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
+import { SKILL_RATE_LIMITS, consumeRateLimit } from "@/lib/rate-limit";
 import { slugifySkillName } from "@/lib/skill-options";
 import { isValidId, skillSelect } from "@/lib/skills";
 import { updateSkillSchema } from "@/lib/validations/skill";
@@ -32,7 +33,7 @@ async function authorizeSkillOwner(skillId: string): Promise<AuthorizeResult> {
   }
   const userId = session.user.id;
 
-  const limit = rateLimit(`skill-mutate:${userId}`, SKILL_RATE_LIMITS.mutateSkill);
+  const limit = await consumeRateLimit(`skill-mutate:${userId}`, SKILL_RATE_LIMITS.mutateSkill);
   if (!limit.success) {
     return { ok: false, response: rateLimitResponse(limit.retryAfterSeconds) };
   }
@@ -111,8 +112,11 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   }
 }
 
-export async function DELETE(_request: Request, { params }: RouteContext) {
+export async function DELETE(request: Request, { params }: RouteContext) {
   try {
+    const originError = assertSameOrigin(request);
+    if (originError) return originError;
+
     const authz = await authorizeSkillOwner(params.id);
     if (!authz.ok) return authz.response;
 

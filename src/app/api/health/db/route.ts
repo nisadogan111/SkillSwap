@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { rateLimitResponse } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
-import { PUBLIC_RATE_LIMITS, getClientIp, rateLimit } from "@/lib/rate-limit";
+import { PUBLIC_RATE_LIMITS, consumeRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function GET(request: Request) {
   // Her çağrı veritabanına gider; herkese açık olduğu için IP bazında sınırlanır.
-  const limit = rateLimit(
+  const limit = await consumeRateLimit(
     `health:${getClientIp(request.headers)}`,
     PUBLIC_RATE_LIMITS.health
   );

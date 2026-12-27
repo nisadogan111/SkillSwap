@@ -7,14 +7,17 @@ export type SkillsListParams = {
   q?: string;
 };
 
-export function buildSkillsHref(params: SkillsListParams) {
+export function buildSkillsHref(
+  params: SkillsListParams,
+  pathname = "/skills"
+) {
   const query = new URLSearchParams();
   if (params.q) query.set("q", params.q);
   if (params.type) query.set("type", params.type);
   if (params.category) query.set("category", params.category);
   if (params.page && params.page > 1) query.set("page", String(params.page));
   const qs = query.toString();
-  return qs ? `/skills?${qs}` : "/skills";
+  return qs ? `${pathname}?${qs}` : pathname;
 }
 
 export type PageItem = number | "ellipsis-start" | "ellipsis-end";

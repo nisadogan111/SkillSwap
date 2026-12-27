@@ -4,6 +4,11 @@ import { Prisma } from "@prisma/client";
 import { auth, unstable_update } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import {
+  rateLimitResponse,
+  readJsonBody,
+  validationErrorResponse,
+} from "@/lib/api";
+import {
   getPublicProfile,
   isValidUserId,
   publicProfileSelect,
@@ -11,8 +16,8 @@ import {
 import {
   PROFILE_RATE_LIMITS,
   PUBLIC_RATE_LIMITS,
+  consumeRateLimit,
   getClientIp,
-  rateLimit,
 } from "@/lib/rate-limit";
 import { updateProfileSchema } from "@/lib/validations/profile";
 
@@ -28,17 +33,12 @@ function errorResponse(
 }
 
 export async function GET(request: Request, { params }: RouteContext) {
-  const limit = rateLimit(
+  const limit = await consumeRateLimit(
     `public-read:${getClientIp(request.headers)}`,
     PUBLIC_RATE_LIMITS.read
   );
   if (!limit.success) {
-    return errorResponse(
-      429,
-      "Çok fazla istek gönderdin. Lütfen biraz sonra tekrar dene.",
-      undefined,
-      { "Retry-After": String(limit.retryAfterSeconds) }
-    );
+    return rateLimitResponse(limit.retryAfterSeconds);
   }
 
   try {
@@ -62,39 +62,19 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     return errorResponse(403, "Yalnızca kendi profilinizi düzenleyebilirsiniz.");
   }
 
-  const limit = rateLimit(
+  const limit = await consumeRateLimit(
     `profile-update:${session.user.id}`,
     PROFILE_RATE_LIMITS.update
   );
   if (!limit.success) {
-    return errorResponse(
-      429,
-      "Çok fazla güncelleme denemesi. Lütfen biraz sonra tekrar deneyin.",
-      undefined,
-      { "Retry-After": String(limit.retryAfterSeconds) }
-    );
+    return rateLimitResponse(limit.retryAfterSeconds);
   }
 
-  if (!request.headers.get("content-type")?.includes("application/json")) {
-    return errorResponse(415, "İstek gövdesi JSON olmalıdır.");
-  }
+  const body = await readJsonBody(request);
+  if (!body.ok) return body.response;
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return errorResponse(400, "Geçersiz JSON gövdesi.");
-  }
-
-  const parsed = updateProfileSchema.safeParse(body);
-  if (!parsed.success) {
-    const { fieldErrors, formErrors } = parsed.error.flatten();
-    return errorResponse(
-      400,
-      formErrors[0] ?? "Lütfen hatalı alanları düzeltin.",
-      { fieldErrors }
-    );
-  }
+  const parsed = updateProfileSchema.safeParse(body.body);
+  if (!parsed.success) return validationErrorResponse(parsed.error);
 
   try {
     const profile = await prisma.user.update({

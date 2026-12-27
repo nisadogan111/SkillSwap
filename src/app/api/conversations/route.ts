@@ -8,7 +8,7 @@ import {
   validationErrorResponse,
 } from "@/lib/api";
 import { listConversations, openConversationForMatch } from "@/lib/messages";
-import { MESSAGE_RATE_LIMITS, rateLimit } from "@/lib/rate-limit";
+import { MESSAGE_RATE_LIMITS, consumeRateLimit } from "@/lib/rate-limit";
 import {
   conversationsQuerySchema,
   createConversationSchema,
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   }
   const userId = session.user.id;
 
-  const limit = rateLimit(`message-read:${userId}`, MESSAGE_RATE_LIMITS.read);
+  const limit = await consumeRateLimit(`message-read:${userId}`, MESSAGE_RATE_LIMITS.read);
   if (!limit.success) return rateLimitResponse(limit.retryAfterSeconds);
 
   const { searchParams } = new URL(request.url);
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   }
   const userId = session.user.id;
 
-  const limit = rateLimit(`message-mutate:${userId}`, MESSAGE_RATE_LIMITS.mutate);
+  const limit = await consumeRateLimit(`message-mutate:${userId}`, MESSAGE_RATE_LIMITS.mutate);
   if (!limit.success) return rateLimitResponse(limit.retryAfterSeconds);
 
   const body = await readJsonBody(request);
