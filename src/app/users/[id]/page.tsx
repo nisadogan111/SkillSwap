@@ -8,6 +8,7 @@ import { ProfileHeader } from "@/components/profile/profile-header";
 import { ProfileSkillList } from "@/components/profile/profile-skill-list";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { getPanelHref } from "@/lib/admin";
 import { getPublicProfile } from "@/lib/profile";
 import { getUserSkills } from "@/lib/skills";
 
@@ -34,6 +35,7 @@ export default async function UserProfilePage({ params }: PageProps) {
 
   const isOwner = session?.user?.id === profile.id;
   const skills = await getUserSkills(profile.id);
+  const panelHref = session?.user?.id ? await getPanelHref(session.user.id) : "/dashboard";
 
   return (
     <div className="page-shell max-w-3xl gap-8">
@@ -43,7 +45,7 @@ export default async function UserProfilePage({ params }: PageProps) {
         </Link>
         {session?.user ? (
           <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard">Panel</Link>
+            <Link href={panelHref}>Panel</Link>
           </Button>
         ) : (
           <Button asChild size="sm">

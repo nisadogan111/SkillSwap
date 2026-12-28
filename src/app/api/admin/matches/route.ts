@@ -3,8 +3,8 @@ import { NextResponse } from "next/server";
 import { errorResponse } from "@/lib/api";
 import { getAdminMatches, requireAdminApi } from "@/lib/admin";
 
-export async function GET() {
-  const authz = await requireAdminApi("read");
+export async function GET(request: Request) {
+  const authz = await requireAdminApi("read", request);
   if (!authz.ok) return authz.response;
 
   try {

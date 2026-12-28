@@ -15,7 +15,7 @@ import { updateAdminUserRoleSchema } from "@/lib/validations/admin";
 type RouteContext = { params: { id: string } };
 
 export async function PATCH(request: Request, { params }: RouteContext) {
-  const authz = await requireAdminApi("mutate");
+  const authz = await requireAdminApi("mutate", request);
   if (!authz.ok) return authz.response;
 
   if (!isValidUserId(params.id)) {
@@ -73,7 +73,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 }
 
 export async function DELETE(request: Request, { params }: RouteContext) {
-  const authz = await requireAdminApi("mutate");
+  const authz = await requireAdminApi("mutate", request);
   if (!authz.ok) return authz.response;
 
   const originError = assertSameOrigin(request);

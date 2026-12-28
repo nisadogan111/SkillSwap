@@ -358,6 +358,20 @@ async function main() {
     }
   }
 
+  const demoAyse = await prisma.user.findUnique({
+    where: { email: "ayse@skillswap.dev" },
+    select: {
+      email: true,
+      role: true,
+      bio: true,
+      location: true,
+      _count: { select: { userSkills: true } },
+    },
+  });
+  if (!demoAyse || demoAyse.role !== "USER" || demoAyse._count.userSkills < 2) {
+    throw new Error("Seed demo kullanıcısı ayse@skillswap.dev eksik veya boş.");
+  }
+
   const adminAccount = await prisma.user.findUnique({
     where: { email: "admin@skillswap.dev" },
     select: { email: true, role: true },
@@ -366,7 +380,33 @@ async function main() {
     throw new Error("Seed admin hesabı ADMIN rolünde değil.");
   }
 
+  const elevatedUsers = await prisma.user.findMany({
+    where: {
+      email: { in: usersData.map((user) => user.email) },
+      NOT: { email: "admin@skillswap.dev" },
+      role: { not: "USER" },
+    },
+    select: { email: true, role: true },
+  });
+  if (elevatedUsers.length > 0) {
+    throw new Error("Seed normal kullanıcıları USER rolünde değil.");
+  }
+
+  // E2E ve önceki kontrol turlarından kalan deneme hesapları vitrini kirletmesin.
+  const leftover = await prisma.user.deleteMany({
+    where: {
+      OR: [
+        { email: { startsWith: "e2e-" } },
+        { email: { startsWith: "sonkontrol-" } },
+      ],
+    },
+  });
+  if (leftover.count > 0) {
+    console.log(`Temizlenen deneme hesabı: ${leftover.count}`);
+  }
+
   console.log("Seed verileri başarıyla yüklendi.");
+  console.log("Demo kullanıcı: ayse@skillswap.dev");
   console.log("Admin hesabı ADMIN rolünde: admin@skillswap.dev");
 }
 

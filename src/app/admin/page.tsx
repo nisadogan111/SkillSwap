@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
 import { auth } from "@/auth";
-import { BrandMark } from "@/components/brand/brand-mark";
 import { AdminConsole } from "@/components/admin/admin-console";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { Button } from "@/components/ui/button";
+import { AppHeader } from "@/components/layout/app-header";
 import {
   Card,
   CardDescription,
@@ -15,8 +12,8 @@ import {
 } from "@/components/ui/card";
 import { AnimatedNumber } from "@/components/y2k/animated-number";
 import { InteractiveCard } from "@/components/y2k/interactive-card";
-import { logoutUser } from "@/lib/actions/auth";
-import { getAdminOverview, userIsAdmin } from "@/lib/admin";
+import { getAdminOverview, requireAdminPage, userIsAdmin } from "@/lib/admin";
+import { adminNavLinks } from "@/lib/nav-links";
 
 export async function generateMetadata(): Promise<Metadata> {
   const session = await auth();
@@ -35,9 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminPage() {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/login?callbackUrl=/admin");
-  if (!(await userIsAdmin(session.user.id))) notFound();
+  const session = await requireAdminPage("/admin");
 
   const overview = await getAdminOverview();
 
@@ -51,22 +46,7 @@ export default async function AdminPage() {
 
   return (
     <div className="page-shell admin-shell gap-8">
-      <header className="chrome-bar">
-        <Link href="/" className="font-display text-lg font-semibold tracking-tight">
-          <BrandMark />
-        </Link>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <ThemeToggle />
-          <Button asChild variant="outline" size="sm">
-            <Link href="/skills/browse">Katalog</Link>
-          </Button>
-          <form action={logoutUser}>
-            <Button type="submit" variant="outline" size="sm">
-              Çıkış yap
-            </Button>
-          </form>
-        </div>
-      </header>
+      <AppHeader links={adminNavLinks()} />
 
       <main className="flex flex-1 flex-col gap-8">
         <div className="admin-hero chrome-edge rhinestone-edge rounded-[1.6rem] px-5 py-6 sm:px-7">

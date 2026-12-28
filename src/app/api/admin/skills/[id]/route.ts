@@ -9,7 +9,7 @@ import { isValidId } from "@/lib/skills";
 type RouteContext = { params: { id: string } };
 
 export async function DELETE(request: Request, { params }: RouteContext) {
-  const authz = await requireAdminApi("mutate");
+  const authz = await requireAdminApi("mutate", request);
   if (!authz.ok) return authz.response;
 
   const originError = assertSameOrigin(request);

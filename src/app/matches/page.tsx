@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
-import { BrandMark } from "@/components/brand/brand-mark";
+import { AppHeader } from "@/components/layout/app-header";
 import {
   MatchHistoryFilters,
   buildMatchesHref,
 } from "@/components/matches/match-history-filters";
 import { MatchHistoryList } from "@/components/matches/match-history-list";
-import { NotificationBell } from "@/components/notifications/notification-bell";
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { getPanelHref } from "@/lib/admin";
+import { userNavLinks } from "@/lib/nav-links";
 import { getMatchHistory, getMatchStatusCounts } from "@/lib/matches";
 import { getUnreadMessageCount } from "@/lib/messages";
 import { getUnreadNotificationCount } from "@/lib/notifications";
@@ -43,11 +42,12 @@ export default async function MatchesPage({ searchParams }: PageProps) {
     direction: firstValue(searchParams.direction),
   });
 
-  const [page, counts, unreadCount, unreadMessages] = await Promise.all([
+  const [page, counts, unreadCount, unreadMessages, panelHref] = await Promise.all([
     getMatchHistory(userId, { status, direction, limit }),
     getMatchStatusCounts(userId),
     getUnreadNotificationCount(userId),
     getUnreadMessageCount(userId),
+    getPanelHref(userId),
   ]);
 
   const filterQuery = new URLSearchParams({
@@ -58,33 +58,15 @@ export default async function MatchesPage({ searchParams }: PageProps) {
 
   return (
     <div className="page-shell gap-8">
-      <header className="chrome-bar">
-        <Link href="/" className="font-display text-lg font-semibold tracking-tight">
-          <BrandMark />
-        </Link>
-        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-          <NotificationBell initialUnreadCount={unreadCount} />
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/messages">
-              Mesajlar
-              {unreadMessages > 0 ? (
-                <span
-                  className="ml-1.5 rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground"
-                  aria-label={`${unreadMessages} okunmamış mesaj`}
-                >
-                  {unreadMessages > 99 ? "99+" : unreadMessages}
-                </span>
-              ) : null}
-            </Link>
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/skills">Becerilerim</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard">Panel</Link>
-          </Button>
-        </div>
-      </header>
+      <AppHeader
+        links={userNavLinks({
+          panelHref,
+          isAdmin: panelHref === "/admin",
+          unreadMessages,
+        })}
+        unreadNotifications={unreadCount}
+        showNotifications
+      />
 
       <main className="flex flex-1 flex-col gap-6">
         <div className="space-y-1">

@@ -1,5 +1,6 @@
 import { cache } from "react";
 import type { Role } from "@prisma/client";
+import { notFound, redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
@@ -22,13 +23,66 @@ export async function userIsAdmin(userId: string): Promise<boolean> {
   return isAdminRole(await getUserRole(userId));
 }
 
+export async function getPanelHref(userId: string): Promise<"/admin" | "/dashboard"> {
+  return (await userIsAdmin(userId)) ? "/admin" : "/dashboard";
+}
+
+// CVE-2025-29927: bu başlık middleware'i atlatmak için kullanılır.
+// Admin API yetkisi başlığa bakmadan her zaman auth() + DB rolü ile doğrulanır;
+// başlık varsa istek ayrıca reddedilir.
+export const MIDDLEWARE_BYPASS_HEADER = "x-middleware-subrequest";
+
+type HeaderReader = { get(name: string): string | null };
+
+export function hasMiddlewareBypassHeader(
+  source?: HeaderReader | Request | null
+): boolean {
+  if (!source) return false;
+  const headers = source instanceof Request ? source.headers : source;
+  return Boolean(headers.get(MIDDLEWARE_BYPASS_HEADER));
+}
+
+async function readRequestHeaders(
+  request?: Request
+): Promise<HeaderReader | null> {
+  if (request) return request.headers;
+  try {
+    const { headers } = await import("next/headers");
+    return headers();
+  } catch {
+    return null;
+  }
+}
+
+export async function requireAdminPage(callbackPath = "/admin") {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) {
+    redirect(`/login?callbackUrl=${encodeURIComponent(callbackPath)}`);
+  }
+  // JWT rolüne güvenilmez; yetki her zaman veritabanından okunur.
+  if (!(await userIsAdmin(userId))) {
+    notFound();
+  }
+  return { ...session, user: { ...session.user, id: userId } };
+}
+
 type AdminAuthResult =
   | { ok: true; userId: string }
   | { ok: false; response: NextResponse };
 
 export async function requireAdminApi(
-  kind: "read" | "mutate" = "read"
+  kind: "read" | "mutate" = "read",
+  request?: Request
 ): Promise<AdminAuthResult> {
+  const incomingHeaders = await readRequestHeaders(request);
+  if (hasMiddlewareBypassHeader(incomingHeaders)) {
+    return {
+      ok: false,
+      response: errorResponse(403, "Geçersiz istek."),
+    };
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return {

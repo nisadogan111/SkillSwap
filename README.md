@@ -17,6 +17,13 @@ Son aşama senaryo, arayüz ve güvenlik raporu: [SON_KONTROL_VE_GUVENLIK_RAPORU
 
 [https://skill-swap-seven-navy.vercel.app](https://skill-swap-seven-navy.vercel.app)
 
+## Demo hesapları
+
+- Normal kullanıcı: `ayse@skillswap.dev` / `SkillSwap123!`
+- Admin: `admin@skillswap.dev` / `SkillSwap123!`
+
+Admin girişi `/admin` yönetim paneline, normal kullanıcı girişi `/dashboard` paneline gider.
+
 ## Yerel çalıştırma
 
 1. [Node.js](https://nodejs.org/) 18.17 veya üzeri kurulu olmalı (önerilen: 22 LTS).
@@ -53,7 +60,8 @@ Yerel üretim sunucusu: `npm run build` ardından `npm run start`.
    - `DATABASE_URL`
    - `DIRECT_URL`
    - `AUTH_SECRET` (en az 32 karakter; yereldekinden farklı üretin)
-   - `AUTH_URL` (`https://<proje>.vercel.app` veya özel alan adı)
+   - `AUTH_URL` (`https://skill-swap-seven-navy.vercel.app` veya özel alan adı)
+   - `AUTH_TRUST_HOST` (`true`)
 5. Deploy edin. Vercel `vercel-build` betiğini çalıştırır: Prisma Client üretilir, migration'lar uygulanır, Next.js derlenir.
 6. İsteğe bağlı demo veri: yerelde `DIRECT_URL`'i Neon direct adresi yapıp `npm run db:seed` çalıştırın. Canlıda seed şifrelerini değiştirmeyi unutmayın.
 7. Özel alan adı: Vercel → Project → Settings → Domains. SSL otomatik açılır. `AUTH_URL` değerini `https://alanadiniz` yapıp yeniden deploy edin.

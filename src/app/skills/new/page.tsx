@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
-import { BrandMark } from "@/components/brand/brand-mark";
+import { AppHeader } from "@/components/layout/app-header";
 import { AddSkillForm } from "@/components/skills/add-skill-form";
 import { UserSkillList } from "@/components/skills/user-skill-list";
-import { Button } from "@/components/ui/button";
+import { getPanelHref } from "@/lib/admin";
+import { userNavLinks } from "@/lib/nav-links";
 import { getUserSkills } from "@/lib/skills";
 
 export const metadata: Metadata = {
@@ -18,26 +18,14 @@ export default async function NewSkillPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login?callbackUrl=/skills/new");
 
-  const userSkills = await getUserSkills(session.user.id);
+  const [userSkills, panelHref] = await Promise.all([
+    getUserSkills(session.user.id),
+    getPanelHref(session.user.id),
+  ]);
 
   return (
     <div className="page-shell max-w-3xl gap-8">
-      <header className="chrome-bar">
-        <Link href="/" className="font-display text-lg font-semibold tracking-tight">
-          <BrandMark />
-        </Link>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/skills">Becerilerim</Link>
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/profile">Profilim</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard">Panel</Link>
-          </Button>
-        </div>
-      </header>
+      <AppHeader links={userNavLinks({ panelHref, isAdmin: panelHref === "/admin" })} />
 
       <main className="flex flex-col gap-6">
         <AddSkillForm />

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/auth";
-import { BrandMark } from "@/components/brand/brand-mark";
+import { AppHeader } from "@/components/layout/app-header";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { SkillTypeBadge } from "@/components/skills/skill-type-badge";
 import { SwapRequestButton } from "@/components/skills/swap-request-button";
@@ -16,6 +16,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { getPanelHref } from "@/lib/admin";
+import { userNavLinks } from "@/lib/nav-links";
 import { getMatchBetweenUsers } from "@/lib/matches";
 import { SKILL_LEVEL_LABELS } from "@/lib/skill-options";
 import { getUserSkillDetail } from "@/lib/skills";
@@ -55,28 +57,14 @@ export default async function SkillDetailPage({ params }: PageProps) {
   if (!detail) notFound();
 
   const isOwner = session.user.id === detail.user.id;
-  const existingMatch = isOwner
-    ? null
-    : await getMatchBetweenUsers(session.user.id, detail.user.id);
+  const [existingMatch, panelHref] = await Promise.all([
+    isOwner ? Promise.resolve(null) : getMatchBetweenUsers(session.user.id, detail.user.id),
+    getPanelHref(session.user.id),
+  ]);
 
   return (
     <div className="page-shell max-w-4xl gap-8">
-      <header className="chrome-bar">
-        <Link href="/" className="font-display text-lg font-semibold tracking-tight">
-          <BrandMark />
-        </Link>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/skills/browse">Beceri ara</Link>
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/skills">Becerilerim</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard">Panel</Link>
-          </Button>
-        </div>
-      </header>
+      <AppHeader links={userNavLinks({ panelHref, isAdmin: panelHref === "/admin" })} />
 
       <main className="flex flex-1 flex-col gap-6">
         <div>

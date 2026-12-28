@@ -4,14 +4,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
-import { BrandMark } from "@/components/brand/brand-mark";
+import { AppHeader } from "@/components/layout/app-header";
 import {
   MatchSuggestions,
   MatchSuggestionsSkeleton,
 } from "@/components/matches/match-suggestions";
 import { MatchStatusBadge } from "@/components/matches/match-status-badge";
-import { NotificationBell } from "@/components/notifications/notification-bell";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,8 +24,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { AnimatedNumber } from "@/components/y2k/animated-number";
 import { CompatibilityRing } from "@/components/y2k/compatibility-ring";
 import { InteractiveCard } from "@/components/y2k/interactive-card";
-import { logoutUser } from "@/lib/actions/auth";
 import { userIsAdmin } from "@/lib/admin";
+import { userNavLinks } from "@/lib/nav-links";
 import { getIncomingPendingCount, getMatchHistory, getMatchStatusCounts } from "@/lib/matches";
 import { getUnreadMessageCount } from "@/lib/messages";
 import { getUnreadNotificationCount } from "@/lib/notifications";
@@ -70,58 +68,11 @@ export default async function DashboardPage() {
 
   return (
     <div className="page-shell">
-      <header className="chrome-bar">
-        <Link href="/" className="font-display text-lg font-semibold tracking-tight">
-          <BrandMark />
-        </Link>
-        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:justify-end">
-          <ThemeToggle />
-          <NotificationBell initialUnreadCount={unreadCount} />
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/matches">
-              Eşleşmelerim
-              {incomingPending > 0 ? (
-                <span
-                  className="ml-1.5 rounded-full bg-amber-400 px-1.5 text-xs font-semibold text-amber-950"
-                  aria-label={`${incomingPending} bekleyen istek`}
-                >
-                  {incomingPending}
-                </span>
-              ) : null}
-            </Link>
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/messages">
-              Mesajlar
-              {unreadMessages > 0 ? (
-                <span
-                  className="ml-1.5 rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground"
-                  aria-label={`${unreadMessages} okunmamış mesaj`}
-                >
-                  {unreadMessages > 99 ? "99+" : unreadMessages}
-                </span>
-              ) : null}
-            </Link>
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/skills/browse">Beceri ara</Link>
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/skills">Becerilerim</Link>
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/skills/new">Beceri ekle</Link>
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/profile">Profilim</Link>
-          </Button>
-          <form action={logoutUser}>
-            <Button type="submit" variant="outline" size="sm">
-              Çıkış yap
-            </Button>
-          </form>
-        </div>
-      </header>
+      <AppHeader
+        links={userNavLinks({ incomingPending, unreadMessages })}
+        unreadNotifications={unreadCount}
+        showNotifications
+      />
 
       <main className="flex flex-1 flex-col gap-8 py-10">
         <div className="space-y-1">

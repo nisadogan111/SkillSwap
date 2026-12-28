@@ -34,6 +34,13 @@ vi.mock("react", async (importOriginal) => ({
 }));
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/prisma", () => ({ prisma: mocks.prisma }));
+vi.mock("next/headers", () => ({
+  headers: () => new Headers(),
+}));
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn(),
+  notFound: vi.fn(),
+}));
 
 let userCounter = 0;
 
@@ -63,6 +70,9 @@ const json = (body: unknown, method = "PATCH") =>
 
 const ctx = (id: string) => ({ params: { id } });
 
+const adminGet = (path: string, extraHeaders?: HeadersInit) =>
+  new Request(`http://localhost${path}`, { headers: extraHeaders });
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -79,13 +89,22 @@ describe("admin API yetkisi", () => {
 
   it.each(readers)("%s oturum yoksa 401", async (_name, handler) => {
     logout();
-    expect((await handler()).status).toBe(401);
+    expect((await handler(adminGet("/api/admin"))).status).toBe(401);
   });
 
   it.each(readers)("%s normal kullanıcıda 403", async (_name, handler) => {
     loginAs("user-1");
     asUser();
-    expect((await handler()).status).toBe(403);
+    expect((await handler(adminGet("/api/admin"))).status).toBe(403);
+  });
+
+  it.each(readers)("%s x-middleware-subrequest başlığını reddeder", async (_name, handler) => {
+    loginAs("admin-bypass");
+    asAdmin();
+    const response = await handler(
+      adminGet("/api/admin", { "x-middleware-subrequest": "middleware" })
+    );
+    expect(response.status).toBe(403);
   });
 
   it("PATCH /api/admin/users/:id normal kullanıcıda 403", async () => {
@@ -132,7 +151,7 @@ describe("admin API işlemleri", () => {
     mocks.prisma.match.findMany.mockResolvedValue([]);
     mocks.prisma.message.findMany.mockResolvedValue([]);
 
-    const response = await getOverview();
+    const response = await getOverview(adminGet("/api/admin/overview"));
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
       stats: { users: 19, skills: 24, matches: 10, messages: 8, admins: 1 },

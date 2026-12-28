@@ -33,10 +33,15 @@ export default auth((req) => {
     return NextResponse.redirect(loginUrl);
   }
 
-  const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isAdminPath =
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname === "/dashboard/admin" ||
+    pathname.startsWith("/dashboard/admin/");
   // loading.tsx akışı başlattığı için sayfadaki notFound() 200 bırakabiliyor.
   // JWT rolü USER ise olmayan bir yola rewrite ederek gerçek 404 üretilir.
   // Asıl yetki yine sayfada ve API'de veritabanından doğrulanır.
+  // CVE-2025-29927 ile middleware atlansa bile layout/route handler kontrolü kalır.
   if (isAdminPath && role === "USER") {
     return NextResponse.rewrite(new URL("/__skillswap_admin_denied", origin));
   }

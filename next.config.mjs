@@ -51,6 +51,18 @@ const nextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async redirects() {
+    return [
+      { source: "/user/register", destination: "/register", permanent: true },
+      { source: "/user/login", destination: "/login", permanent: true },
+      { source: "/signup", destination: "/register", permanent: true },
+      { source: "/signin", destination: "/login", permanent: true },
+      { source: "/kayit", destination: "/register", permanent: true },
+      { source: "/giris", destination: "/login", permanent: true },
+      { source: "/panel", destination: "/dashboard", permanent: false },
+      { source: "/yonetim", destination: "/admin", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

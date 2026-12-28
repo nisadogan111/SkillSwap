@@ -80,6 +80,13 @@ export async function registerUser(
     };
   }
 
+  // Kayıt formundan rol kabul edilmez; hesap her zaman USER olarak açılır.
+  if (formData.has("role")) {
+    return {
+      error: "Kayıt tamamlanamadı. Bilgilerini kontrol edip tekrar dene.",
+    };
+  }
+
   const parsed = registerSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),

@@ -3,12 +3,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
-import { BrandMark } from "@/components/brand/brand-mark";
+import { AppHeader } from "@/components/layout/app-header";
 import { ProfileEditForm } from "@/components/profile/profile-edit-form";
 import { ProfileHeader } from "@/components/profile/profile-header";
 import { ProfileSkillList } from "@/components/profile/profile-skill-list";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { getPanelHref } from "@/lib/admin";
+import { userNavLinks } from "@/lib/nav-links";
 import { getPublicProfile } from "@/lib/profile";
 import { getUserSkills } from "@/lib/skills";
 
@@ -24,23 +26,14 @@ export default async function MyProfilePage() {
   const profile = await getPublicProfile(session.user.id);
   // JWT geçerli ama kullanıcı silinmişse oturum anlamsızdır.
   if (!profile) redirect("/login");
-  const skills = await getUserSkills(profile.id);
+  const [skills, panelHref] = await Promise.all([
+    getUserSkills(profile.id),
+    getPanelHref(profile.id),
+  ]);
 
   return (
     <div className="page-shell max-w-3xl gap-8">
-      <header className="chrome-bar">
-        <Link href="/" className="font-display text-lg font-semibold tracking-tight">
-          <BrandMark />
-        </Link>
-        <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/skills">Becerilerim</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard">Panel</Link>
-          </Button>
-        </div>
-      </header>
+      <AppHeader links={userNavLinks({ panelHref, isAdmin: panelHref === "/admin" })} />
 
       <main className="flex flex-col gap-6">
         <Card>

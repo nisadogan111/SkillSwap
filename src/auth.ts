@@ -1,7 +1,10 @@
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { authConfig } from "@/auth.config";
+import { ensureAuthUrl } from "@/lib/auth-url";
 import { prisma } from "@/lib/prisma";
+
+ensureAuthUrl();
 import { verifyPassword } from "@/lib/password";
 import {
   AUTH_RATE_LIMITS,
@@ -29,7 +32,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         token.role = dbUser?.role ?? "USER";
       }
       // Oturum güncellemesinde istemcinin gönderdiği veriye güvenilmez;
-      // ad ve avatar her zaman veritabanından yeniden okunur.
+      // ad, avatar ve rol her zaman veritabanından yeniden okunur.
       if (params.trigger === "update" && token.id) {
         const user = await prisma.user.findUnique({
           where: { id: token.id },

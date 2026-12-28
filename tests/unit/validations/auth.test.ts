@@ -64,6 +64,12 @@ describe("registerSchema", () => {
     expect(result.success).toBe(false);
   });
 
+  it("role alanını reddeder; kayıt ADMIN üretemez", () => {
+    expect(
+      registerSchema.safeParse({ ...validRegister, role: "ADMIN" }).success
+    ).toBe(false);
+  });
+
   it("şifre tekrarı eşleşmezse confirmPassword alanında hata verir", () => {
     const result = registerSchema.safeParse({ ...validRegister, confirmPassword: "farkli123" });
     expect(result.success).toBe(false);

@@ -3,9 +3,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
-import { BrandMark } from "@/components/brand/brand-mark";
+import { AppHeader } from "@/components/layout/app-header";
 import { CommunitySkillsDirectory } from "@/components/skills/community-skills-directory";
 import { Button } from "@/components/ui/button";
+import { getPanelHref } from "@/lib/admin";
+import { userNavLinks } from "@/lib/nav-links";
 import { getCommunitySkillsPage } from "@/lib/skills";
 import {
   USER_SKILLS_DEFAULT_LIMIT,
@@ -29,6 +31,7 @@ function firstParam(value: string | string[] | undefined) {
 export default async function SkillBrowsePage({ searchParams }: BrowsePageProps) {
   const session = await auth();
   if (!session?.user?.id) redirect("/login?callbackUrl=/skills/browse");
+  const panelHref = await getPanelHref(session.user.id);
 
   const parsed = userSkillQuerySchema.safeParse({
     page: firstParam(searchParams?.page),
@@ -55,19 +58,7 @@ export default async function SkillBrowsePage({ searchParams }: BrowsePageProps)
 
   return (
     <div className="page-shell gap-8">
-      <header className="chrome-bar">
-        <Link href="/" className="font-display text-lg font-semibold tracking-tight">
-          <BrandMark />
-        </Link>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/skills">Becerilerim</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard">Panel</Link>
-          </Button>
-        </div>
-      </header>
+      <AppHeader links={userNavLinks({ panelHref, isAdmin: panelHref === "/admin" })} />
 
       <main className="flex flex-1 flex-col gap-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

@@ -1,5 +1,9 @@
 import type { NextAuthConfig } from "next-auth";
 
+import { ensureAuthUrl } from "@/lib/auth-url";
+
+ensureAuthUrl();
+
 // Edge uyumlu yapılandırma: middleware bu dosyayı kullanır.
 // Prisma ve bcryptjs Edge runtime'da çalışmadığı için burada import EDİLMEZ.
 
@@ -24,7 +28,8 @@ function matchesRoute(pathname: string, routes: string[]) {
 }
 
 export const authConfig = {
-  // Vercel ve özel alan adında Host başlığına güvenilir; AUTH_URL yine de Production'da ayarlanmalı.
+  // Vercel ve özel alan adında Host başlığına güvenilir.
+  // Production AUTH_URL: https://skill-swap-seven-navy.vercel.app
   trustHost: true,
   pages: {
     signIn: "/login",

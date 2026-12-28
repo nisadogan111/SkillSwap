@@ -32,7 +32,7 @@ test.describe("OWASP A05 — güvenlik başlıkları", () => {
 });
 
 test.describe("OWASP A01 — erişim kontrolü (oturumsuz)", () => {
-  for (const path of ["/dashboard", "/profile", "/skills", "/skills/browse", "/matches", "/messages", "/messages/abc", "/admin"]) {
+  for (const path of ["/dashboard", "/dashboard/admin", "/profile", "/skills", "/skills/browse", "/matches", "/messages", "/messages/abc", "/admin"]) {
     test(`${path} → /login'e yönlendirir`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveURL(/\/login\?callbackUrl=/);
@@ -105,9 +105,14 @@ test.describe("OWASP A03 / A07 — girdi ve kimlik doğrulama", () => {
     await page.getByLabel("E-posta").fill(`yok-${Date.now()}@example.com`);
     await page.getByLabel("Şifre", { exact: true }).fill("yanlis-sifre-1");
     await page.getByRole("button", { name: "Giriş yap" }).click();
-    await expect(page.getByRole("alert").first()).toContainText(
-      /E-posta veya şifre hatalı|Çok fazla|Giriş yapılamadı/
-    );
+    await expect(
+      page
+        .getByRole("alert")
+        .filter({
+          hasText: /E-posta veya şifre hatalı|Çok fazla|Giriş yapılamadı/,
+        })
+        .first()
+    ).toBeVisible({ timeout: 15_000 });
   });
 
   test("dış callbackUrl ile giriş sayfası başka siteye yönlendirmez", async ({ page }) => {

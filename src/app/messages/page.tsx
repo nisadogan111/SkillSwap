@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
-import { BrandMark } from "@/components/brand/brand-mark";
+import { AppHeader } from "@/components/layout/app-header";
 import { ConversationList } from "@/components/messages/conversation-list";
-import { NotificationBell } from "@/components/notifications/notification-bell";
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { getPanelHref } from "@/lib/admin";
+import { userNavLinks } from "@/lib/nav-links";
 import { listConversations } from "@/lib/messages";
 import { getUnreadNotificationCount } from "@/lib/notifications";
 import { CONVERSATIONS_DEFAULT_LIMIT } from "@/lib/validations/message";
@@ -24,27 +23,19 @@ export default async function MessagesPage() {
   }
   const userId = session.user.id;
 
-  const [page, unreadNotificationCount] = await Promise.all([
+  const [page, unreadNotificationCount, panelHref] = await Promise.all([
     listConversations(userId, { limit: CONVERSATIONS_DEFAULT_LIMIT }),
     getUnreadNotificationCount(userId),
+    getPanelHref(userId),
   ]);
 
   return (
     <div className="page-shell gap-8">
-      <header className="chrome-bar">
-        <Link href="/" className="font-display text-lg font-semibold tracking-tight">
-          <BrandMark />
-        </Link>
-        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-          <NotificationBell initialUnreadCount={unreadNotificationCount} />
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/matches">Eşleşmelerim</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard">Panel</Link>
-          </Button>
-        </div>
-      </header>
+      <AppHeader
+        links={userNavLinks({ panelHref, isAdmin: panelHref === "/admin" })}
+        unreadNotifications={unreadNotificationCount}
+        showNotifications
+      />
 
       <main className="flex flex-1 flex-col gap-6">
         <div className="space-y-1">

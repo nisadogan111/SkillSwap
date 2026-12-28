@@ -35,6 +35,18 @@ test.describe("Herkese açık sayfalar", () => {
     await expectNoHorizontalOverflow(page);
   });
 
+  test("eski kayıt ve giriş yolları kanonik sayfalara yönlenir", async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.goto("/user/register");
+    await expect(page).toHaveURL(/\/register$/);
+    await page.goto("/signup");
+    await expect(page).toHaveURL(/\/register$/);
+    await page.goto("/user/login");
+    await expect(page).toHaveURL(/\/login$/);
+    await page.goto("/signin");
+    await expect(page).toHaveURL(/\/login$/);
+  });
+
   test("olmayan sayfa özel 404 sayfasını gösterir", async ({ page }) => {
     const response = await page.goto("/bu-sayfa-yok-12345");
     expect(response?.status()).toBe(404);
