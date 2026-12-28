@@ -102,12 +102,14 @@ Bilinçli kalan düşük riskler:
 | `npm run lint` | Geçti, ESLint uyarısı yok |
 | `npm run typecheck` | Geçti |
 | `npm test` | 16 dosya, 259 test geçti |
-| Admin / normal kullanıcı e2e | `ayse@skillswap.dev` `/admin` 404 ve `/api/admin/overview` 403; `admin@skillswap.dev` `/admin` ve API 200 |
+| `npm run test:e2e` | 102 Playwright testi geçti (masaüstü + mobil) |
 | `npm run build` | Production derlemesi başarılı |
 
 Canlı sağlık kontrolü: `GET /api/health/db` → `{ "ok": true, "database": "connected" }`.
 
-Seed sonrası Neon doğrulaması: demo kullanıcı ve admin şifreleri geçerli, admin rolü `ADMIN`, Ayşe hesabında beceri / eşleşme / mesaj kayıtları mevcut.
+Canlı yönlendirmeler: `/signup` → `/register`, `/signin` → `/login`, `/panel` → `/dashboard`.
+
+Seed sonrası Neon doğrulaması: 17 kullanıcı, 25 beceri, 10 eşleşme, 4 konuşma, 8 mesaj. `ayse@skillswap.dev` dolu profil, 5 beceri, 3 eşleşme ve 2 konuşma ile doğrulandı. `admin@skillswap.dev` rolü `ADMIN`. Demo şifreleri geçerli. E2E artığı hesap kalmadı.
 
 ## 8. Sonuç
 
