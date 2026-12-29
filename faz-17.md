@@ -12,7 +12,7 @@ Amaç: Kullanıcıların ders/oturumları online veya yüz yüze planlayabilmesi
 - Tamamlama, iptal ve no-show kaydı zaman damgasıyla tutulur.
 - Gömülü görüntülü görüşme (WebRTC) bu fazda yapılmaz; yalnızca harici link kullanılır.
 - Feature flag: `ONLINE_SESSIONS`. Kapalıyken yeni online oturum açılamaz, yüz yüze oturumlar çalışır.
-- DB migration yalnızca yeni tablo ve tipler ekler; mevcut veri korunur.
+- DB migration yalnızca yeni tablo ve tipler ekler; mevcut veri korunur (`20261229100000_faz17_18_sessions_points`, `20261229110000_faz17_status_planned`).
 
 Not: Değerler projedeki diğer enum'lar gibi büyük harfle saklanır (`ONLINE`, `IN_PERSON`, `PLANNED`, `COMPLETED`, `CANCELLED`, `NO_SHOW`). API küçük harfli değerleri ve `meeting_link` alan adını da kabul eder.
 

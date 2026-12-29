@@ -7,3 +7,14 @@
 - Faz 18: `points_ledger` tablosu, bakiyenin defterden hesaplanması, oturum tamamlanınca +10 puan, iptalde puanın geri alınması, no-show için -5 kesinti, mükerrer puan engeli, puan geçmişi ekranı, aynı çift için tekrarlı puan sınırı.
 - Özellik bayrakları: `ONLINE_SESSIONS`, `POINTS_ENABLED`.
 - Migration ve seed güncellendi. Mevcut kullanıcı, eşleşme ve mesaj verisi değiştirilmedi.
+
+### Düzeltmeler ve temizlik
+
+- `.gitignore` tamamlandı: `dist`, loglar, geçici dosyalar, arşivler, veritabanı dökümleri ve `__pycache__`.
+- Proje kurulumundan kalan ve kullanılmayan `src/app/fonts/GeistVF.woff` yazı tipi kaldırıldı.
+- `YOL_HARITASI.md` içindeki Prisma, Zod, Vitest ve Playwright sürümleri `package.json` ile eşitlendi.
+- `faz-1.md` maddeleri yol haritasıyla uyumlu olarak tamamlandı işaretlendi; `faz-2.md` içindeki dosya yolu düzeltildi.
+- `README.md`: yerel kurulum adımları (`.env`, migration, seed), test komutları, klasör yapısı ve doküman bağlantıları tamamlandı.
+- Oturum tarihi için geçerli aralık kontrolü eklendi; eşzamanlı güncellemedeki yanıltıcı hata mesajı düzeltildi.
+- Seed, oturumu oluşturulmayan kayıt için puan yazmıyor.
+- `ONLINE_SESSIONS` kapalıyken oturum ekranlarındaki açıklamalar online seçenekten söz etmiyor.

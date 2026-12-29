@@ -28,6 +28,7 @@ export default async function NewSessionPage({ searchParams }: PageProps) {
   const session = await auth();
   if (!session?.user?.id) redirect("/login?callbackUrl=/sessions/new");
   const userId = session.user.id;
+  const onlineEnabled = isOnlineSessionsEnabled();
 
   const [matches, unreadCount, panelHref] = await Promise.all([
     listAcceptedMatchesForSessions(userId),
@@ -47,14 +48,16 @@ export default async function NewSessionPage({ searchParams }: PageProps) {
         <div className="space-y-1">
           <h1 className="font-display text-3xl font-semibold tracking-tight">Oturum planla</h1>
           <p className="text-sm text-muted-foreground">
-            Tür seçimi ve online oturumlarda harici toplantı linki bu ekrandan girilir.
+            {onlineEnabled
+              ? "Tür seçimi ve online oturumlarda harici toplantı linki bu ekrandan girilir."
+              : "Eşleştiğin kişiyle yüz yüze oturumunun zamanını belirle."}
           </p>
         </div>
 
         {matches.length > 0 ? (
           <SessionPlanForm
             matches={matches}
-            onlineEnabled={isOnlineSessionsEnabled()}
+            onlineEnabled={onlineEnabled}
             defaultMatchId={firstValue(searchParams.matchId)}
           />
         ) : (

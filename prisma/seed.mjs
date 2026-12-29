@@ -495,7 +495,10 @@ async function main() {
     },
   ];
 
+  const seededSessionIds = new Set(sessionSeeds.map((item) => item.id));
   for (const entry of ledgerSeeds) {
+    // Oturumu oluşturulmayan kayıt için sahipsiz puan yazılmaz.
+    if (!seededSessionIds.has(entry.refId)) continue;
     await prisma.pointsLedger.upsert({
       where: {
         userId_reason_refId: {

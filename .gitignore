@@ -1,7 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.js
 .yarn/install-state.gz
@@ -19,12 +19,34 @@
 
 # production
 /build
+/dist
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
+__pycache__/
+
+# temporary files, archives and database dumps
+*.tmp
+*.temp
+*.bak
+*.swp
+*.orig
+*~
+/tmp/
+/temp/
+*.zip
+*.rar
+*.7z
+*.tar.gz
+*.dump
+*.sql.gz
+*.sqlite
+*.sqlite3
 
 # debug
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

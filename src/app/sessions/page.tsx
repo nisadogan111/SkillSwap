@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getPanelHref } from "@/lib/admin";
+import { isOnlineSessionsEnabled } from "@/lib/feature-flags";
 import { userNavLinks } from "@/lib/nav-links";
 import { getUnreadMessageCount } from "@/lib/messages";
 import { getUnreadNotificationCount } from "@/lib/notifications";
@@ -67,7 +68,8 @@ export default async function SessionsPage({ searchParams }: PageProps) {
           <div className="space-y-1">
             <h1 className="font-display text-3xl font-semibold tracking-tight">Oturumlar</h1>
             <p className="text-sm text-muted-foreground">
-              Yüz yüze veya online takas oturumlarını planla, tamamla veya iptal et.
+              {isOnlineSessionsEnabled() ? "Yüz yüze veya online takas" : "Takas"} oturumlarını
+              planla, tamamla veya iptal et.
             </p>
           </div>
           <Button asChild>

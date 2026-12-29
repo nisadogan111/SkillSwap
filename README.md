@@ -3,7 +3,9 @@ SkillSwap is a peer-to-peer skill-sharing platform where users can teach and lea
 
 İnsanların bildikleri becerileri takas ettiği web platformu.
 
-Teknoloji: Next.js 14.2 (App Router), TypeScript 5.4, Tailwind CSS 3.4, shadcn/ui.
+Teknoloji: Next.js 14.2 (App Router), TypeScript 5.4, Tailwind CSS 3.4, shadcn/ui, Prisma 6.19, PostgreSQL, NextAuth.js v5, Zod 3.25.
+
+Yol haritası: [YOL_HARITASI.md](./YOL_HARITASI.md) · Değişiklikler: [CHANGELOG.md](./CHANGELOG.md) · Kapsam: [PROJECT_SCOPE.md](./PROJECT_SCOPE.md)
 
 ## Proje makalesi
 
@@ -33,7 +35,15 @@ Admin girişi `/admin` yönetim paneline, normal kullanıcı girişi `/dashboard
 npm install
 ```
 
-3. Geliştirme sunucusunu başlatın:
+3. `.env.example` dosyasını `.env` olarak kopyalayın ve `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `AUTH_URL` değerlerini doldurun.
+4. Veritabanı migration'larını uygulayın ve isteğe bağlı demo verisini yükleyin:
+
+```powershell
+npm run db:deploy
+npm run db:seed
+```
+
+5. Geliştirme sunucusunu başlatın:
 
 ```powershell
 npm run dev
@@ -46,10 +56,12 @@ Tarayıcıda [http://localhost:3000](http://localhost:3000) adresini açın.
 ```powershell
 npm run lint
 npm run typecheck
+npm test
 npm run build
+npm run test:e2e
 ```
 
-Yerel üretim sunucusu: `npm run build` ardından `npm run start`.
+Yerel üretim sunucusu: `npm run build` ardından `npm run start`. `npm run test:e2e` önce `npm run build` gerektirir.
 
 ## Canlıya alma (Vercel + Neon)
 
@@ -65,7 +77,7 @@ Yerel üretim sunucusu: `npm run build` ardından `npm run start`.
    - `ONLINE_SESSIONS` (`true` / `false`)
    - `POINTS_ENABLED` (`true` / `false`)
 5. Deploy edin. Vercel `vercel-build` betiğini çalıştırır: Prisma Client üretilir, migration'lar uygulanır, Next.js derlenir.
-6. İsteğe bağlı demo veri: yerelde `DIRECT_URL`'i Neon direct adresi yapıp `npm run db:seed` çalıştırın. Canlıda seed şifrelerini değiştirmeyi unutmayın.
+6. İsteğe bağlı demo veri: yerelde `DATABASE_URL` ve `DIRECT_URL` değerlerini Neon adresleri yapıp `npm run db:seed` çalıştırın. Canlıda seed şifrelerini değiştirmeyi unutmayın.
 7. Özel alan adı: Vercel → Project → Settings → Domains. SSL otomatik açılır. `AUTH_URL` değerini `https://alanadiniz` yapıp yeniden deploy edin.
 8. `www` kullanıyorsanız Vercel Domains ekranında `www` → apex (veya tersi) yönlendirmesini seçin.
 
@@ -83,14 +95,27 @@ Canlı kontrol: `https://<alan>/api/health/db` → `{ "ok": true, "database": "c
 
 Oturumlar: `/sessions` · Puan geçmişi: `/points`
 
+### Yapılan düzeltmeler
+
+- `.gitignore` eksik derleme çıktısı, log, geçici dosya, arşiv ve döküm kurallarıyla tamamlandı.
+- Kullanılmayan `src/app/fonts/GeistVF.woff` yazı tipi kaldırıldı.
+- Yol haritasındaki sürümler ve faz dosyalarındaki tutarsızlıklar düzeltildi.
+- README'deki yerel kurulum adımları, test komutları ve klasör yapısı güncellendi.
+- Oturum tarihi doğrulaması, eşzamanlı güncelleme hata mesajı ve seed tutarlılığı iyileştirildi.
+
+Ayrıntılar: [CHANGELOG.md](./CHANGELOG.md)
+
 ## Klasör yapısı
 
 ```
+prisma/           Şema, migration'lar ve seed
 src/
-  app/            Sayfalar, layout, loading, error ve 404
+  app/            Sayfalar, API rotaları, layout, loading, error ve 404
   components/     Uygulama bileşenleri
   components/ui/  shadcn/ui bileşenleri
-  lib/utils.ts    cn() yardımcı fonksiyonu
+  hooks/          React hook'ları
+  lib/            İş mantığı, doğrulama ve yardımcı fonksiyonlar
+tests/            Vitest (unit) ve Playwright (e2e) testleri
 ```
 
 Yeni shadcn bileşeni eklemek için: `npx shadcn@2.1.8 add <bileşen>`

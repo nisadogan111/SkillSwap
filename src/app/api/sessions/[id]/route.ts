@@ -86,7 +86,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       }
       return errorResponse(
         409,
-        `Bu oturum zaten ${STATUS_LABELS[result.status]}.`,
+        // Aynı anda gelen ikinci istekte okunan durum eski kalabilir.
+        result.status === "PLANNED"
+          ? "Bu oturum az önce güncellendi. Sayfayı yenileyip tekrar deneyin."
+          : `Bu oturum zaten ${STATUS_LABELS[result.status]}.`,
         { status: result.status }
       );
     }

@@ -5,7 +5,7 @@ Amaç: Tamamlanan oturumlara göre kullanıcıya puan kazandırmak ve geçmişi 
 ## Kapsam
 
 - Ayrı `points_ledger` tablosu: `id`, `user_id`, `amount`, `reason`, `ref_id`, `created_at`.
-- Bakiye `users` tablosuna gömülmez; ledger kayıtlarının toplamından hesaplanır.
+- Bakiye kullanıcı (`User`) tablosuna gömülmez; ledger kayıtlarının toplamından hesaplanır.
 - Oturum tamamlanınca her iki katılımcıya sabit `+10` puan yazılır.
 - İptal kuralı: planlanmış oturumun iptali puanı değiştirmez. Tamamlanmış oturum iptal edilirse yazılan puan `-10` ters kayıtla geri alınır.
 - No-show kuralı: gelmeyen taraftan `5` puan kesilir (`-5`).
@@ -13,7 +13,7 @@ Amaç: Tamamlanan oturumlara göre kullanıcıya puan kazandırmak ve geçmişi 
 - Aynı iki kullanıcı 7 günde en fazla 2 oturumdan tamamlanma puanı alabilir.
 - Puan geçmişi ve güncel bakiye ekranı (`/points`).
 - Feature flag: `POINTS_ENABLED`. Kapalıyken puan yazılmaz ve `/points` kapanır; oturum akışı çalışır.
-- DB migration ve örnek ledger kayıtları içeren seed.
+- DB migration (`20261229100000_faz17_18_sessions_points`) ve örnek ledger kayıtları içeren seed (`prisma/seed.mjs`).
 
 ## Kabul kriterleri
 

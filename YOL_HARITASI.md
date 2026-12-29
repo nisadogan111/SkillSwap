@@ -8,12 +8,12 @@ https://skill-swap-seven-navy.vercel.app
 - TypeScript 5.4.x
 - TailwindCSS 3.4.x
 - shadcn/ui (latest)
-- Prisma 5.14.x
+- Prisma 6.19.x
 - PostgreSQL 16.x
 - NextAuth.js v5
-- Zod 3.23.x
+- Zod 3.25.x
 - bcryptjs 2.4.x
-- Vitest 1.6.x + Playwright 1.44.x
+- Vitest 3.2.x + Playwright 1.66.x
 - Deploy: Vercel + Neon/Supabase
 
 ## Fazlar

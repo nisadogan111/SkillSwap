@@ -74,6 +74,13 @@ describe("createSessionSchema", () => {
     expect(parsed.meetingLink).toBe("https://meet.jit.si/skillswap");
   });
 
+  it.each(["1", "yarın", "+275760-09-13T00:00:00.000Z", "0001-01-01T00:00:00.000Z"])(
+    "geçersiz veya aralık dışı tarihi reddeder: %s",
+    (scheduledAt) => {
+      expect(createSessionSchema.safeParse({ matchId: "match_1", scheduledAt }).success).toBe(false);
+    }
+  );
+
   it("javascript ve http linklerini reddeder", () => {
     expect(isAllowedMeetingLink("javascript:alert(1)")).toBe(false);
     expect(isAllowedMeetingLink("http://meet.google.com/abc")).toBe(false);

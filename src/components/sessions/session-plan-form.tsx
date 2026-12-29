@@ -143,7 +143,9 @@ export function SessionPlanForm({
       <CardHeader>
         <CardTitle>Oturum planla</CardTitle>
         <CardDescription>
-          Türü seç, saati belirle. Online oturumda Zoom, Meet veya Jitsi linki yeterlidir.
+          {onlineEnabled
+            ? "Türü seç, saati belirle. Online oturumda Zoom, Meet veya Jitsi linki yeterlidir."
+            : "Yüz yüze oturum için saati belirle."}
         </CardDescription>
       </CardHeader>
       <CardContent>
