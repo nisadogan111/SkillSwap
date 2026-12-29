@@ -6,6 +6,7 @@ import type {
 } from "@prisma/client";
 
 import { ensureConversationForMatch } from "@/lib/messages";
+import { getDisplayPoints } from "@/lib/points";
 import { prisma } from "@/lib/prisma";
 import type { MatchAction, MatchHistoryQuery } from "@/lib/validations/match";
 
@@ -122,7 +123,8 @@ export type MatchListItem = {
   createdAt: string;
   updatedAt: string;
   respondedAt: string | null;
-  otherUser: { id: string; name: string; avatarUrl: string | null };
+  // points: Faz 18 ledger toplamı; yalnızca geçmiş listesinde ve puan sistemi açıkken bulunur.
+  otherUser: { id: string; name: string; avatarUrl: string | null; points?: number };
   theyTeachYou: MatchListSkill[];
   youTeachThem: MatchListSkill[];
 };
@@ -283,9 +285,16 @@ export async function getMatchHistory(
 
   const hasMore = rows.length > limit;
   const page = hasMore ? rows.slice(0, limit) : rows;
+  const items = page.map((row) => toMatchListItem(row, userId));
+  const points = await getDisplayPoints(items.map((item) => item.otherUser.id));
 
   return {
-    items: page.map((row) => toMatchListItem(row, userId)),
+    items: points
+      ? items.map((item) => ({
+          ...item,
+          otherUser: { ...item.otherUser, points: points.get(item.otherUser.id) },
+        }))
+      : items,
     nextCursor: hasMore ? page[page.length - 1].id : null,
   };
 }

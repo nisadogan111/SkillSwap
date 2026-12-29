@@ -96,6 +96,11 @@ export function MatchHistoryCard({
             >
               {otherUser.name}
             </Link>
+            {otherUser.points !== undefined ? (
+              <Badge variant="secondary" className="whitespace-nowrap" title="Toplam puan">
+                {otherUser.points} puan
+              </Badge>
+            ) : null}
             <span className="text-xs text-muted-foreground">
               {isIncoming ? "← sana gönderdi" : "→ sen gönderdin"}
             </span>

@@ -2,6 +2,16 @@
 
 ## 2026-12-29
 
+### Faz 18: Puan sıralaması / leaderboard
+
+- `points_ledger` üzerinde `SUM(amount)` ile hesaplanan, yüksekten düşüğe kullanıcı sıralaması eklendi. `User` tablosu değişmedi.
+- `/points` sayfasına "En güvenilir / en yüksek puanlı kullanıcılar" listesi eklendi.
+- `GET /api/points/leaderboard` uç noktası eklendi.
+- `/matches` sayfasındaki kartlarda karşı kullanıcının toplam puanı gösteriliyor.
+- Mevcut anti-abuse kuralları korundu. Birim ve e2e testleri eklendi.
+
+### Faz 17-18
+
 - 1-16 korundu, 17-18 eklendi.
 - Faz 17: oturum modeli (`type`: online / in_person), online oturumda zorunlu harici toplantı linki (`meeting_link`), planned / completed / cancelled / no_show durumları, oturum planlama ekranı.
 - Faz 18: `points_ledger` tablosu, bakiyenin defterden hesaplanması, oturum tamamlanınca +10 puan, iptalde puanın geri alınması, no-show için -5 kesinti, mükerrer puan engeli, puan geçmişi ekranı, aynı çift için tekrarlı puan sınırı.

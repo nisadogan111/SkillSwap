@@ -15,3 +15,15 @@ export const pointsHistoryQuerySchema = z.object({
 });
 
 export type PointsHistoryQuery = z.infer<typeof pointsHistoryQuerySchema>;
+
+export const LEADERBOARD_DEFAULT_LIMIT = 10;
+export const LEADERBOARD_MAX_LIMIT = 50;
+
+export const leaderboardQuerySchema = z.object({
+  limit: z.coerce
+    .number({ invalid_type_error: "limit bir sayı olmalıdır." })
+    .int("limit tam sayı olmalıdır.")
+    .min(1, "limit en az 1 olmalıdır.")
+    .max(LEADERBOARD_MAX_LIMIT, `limit en fazla ${LEADERBOARD_MAX_LIMIT} olabilir.`)
+    .default(LEADERBOARD_DEFAULT_LIMIT),
+});

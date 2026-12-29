@@ -34,7 +34,7 @@ https://skill-swap-seven-navy.vercel.app
 - [x] Faz 15: Test ve Güvenlik -> faz-15.md
 - [x] Faz 16: Deploy ve Canlıya Alma -> faz-16.md
 - [ ] Faz 17: Online Oturum Desteği -> faz-17.md
-- [ ] Faz 18: Puan / Ledger Sistemi -> faz-18.md
+- [ ] Faz 18: Puan / Ledger Sistemi (puan sıralaması / leaderboard dahil) -> faz-18.md
 
 ## 4 Temel İlke
 1. Güvenlik

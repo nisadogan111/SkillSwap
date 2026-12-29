@@ -9,6 +9,7 @@ export default function PointsLoading() {
         <Skeleton className="h-4 w-72" />
       </div>
       <Skeleton className="h-28 w-full rounded-2xl" />
+      <Skeleton className="h-48 w-full rounded-2xl" />
       <div className="space-y-3">
         {Array.from({ length: 4 }).map((_, index) => (
           <Skeleton key={index} className="h-16 w-full rounded-2xl" />

@@ -78,6 +78,69 @@ export async function getPointsHistory(
   };
 }
 
+export type LeaderboardEntry = {
+  rank: number;
+  userId: string;
+  name: string;
+  totalPoints: number;
+};
+
+// Sıralama salt okunurdur: toplam, points_ledger üzerinde SUM(amount) ile hesaplanır.
+// Yalnızca pozitif bakiyeli kullanıcılar listelenir; eşit puanlılar aynı sırayı paylaşır.
+export async function getPointsLeaderboard(limit: number): Promise<LeaderboardEntry[]> {
+  const groups = await prisma.pointsLedger.groupBy({
+    by: ["userId"],
+    _sum: { amount: true },
+    having: { amount: { _sum: { gt: 0 } } },
+    orderBy: [{ _sum: { amount: "desc" } }, { userId: "asc" }],
+    take: limit,
+  });
+  if (groups.length === 0) return [];
+
+  const users = await prisma.user.findMany({
+    where: { id: { in: groups.map((group) => group.userId) } },
+    select: { id: true, name: true },
+  });
+  const names = new Map(users.map((user) => [user.id, user.name]));
+
+  const entries: LeaderboardEntry[] = [];
+  for (const group of groups) {
+    const name = names.get(group.userId);
+    if (name === undefined) continue;
+    const totalPoints = group._sum.amount ?? 0;
+    const previous = entries[entries.length - 1];
+    entries.push({
+      rank: previous?.totalPoints === totalPoints ? previous.rank : entries.length + 1,
+      userId: group.userId,
+      name,
+      totalPoints,
+    });
+  }
+  return entries;
+}
+
+// Eşleşme listesinde gösterilecek puanlar. Bayrak kapalıysa veya okuma başarısızsa
+// null döner; eşleşme listesi puansız çalışmaya devam eder.
+export async function getDisplayPoints(
+  userIds: string[]
+): Promise<Map<string, number> | null> {
+  if (!isPointsEnabled() || userIds.length === 0) return null;
+
+  try {
+    const groups = await prisma.pointsLedger.groupBy({
+      by: ["userId"],
+      where: { userId: { in: userIds } },
+      _sum: { amount: true },
+    });
+    const totals = new Map(userIds.map((id) => [id, 0]));
+    for (const group of groups) totals.set(group.userId, group._sum.amount ?? 0);
+    return totals;
+  } catch (error) {
+    console.error("[getDisplayPoints] Kullanıcı puanları okunamadı:", error);
+    return null;
+  }
+}
+
 async function pairAwardCount(
   tx: Tx,
   userAId: string,

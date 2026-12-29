@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { AppHeader } from "@/components/layout/app-header";
 import { PointsHistory } from "@/components/points/points-history";
+import { PointsLeaderboard } from "@/components/points/points-leaderboard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AnimatedNumber } from "@/components/y2k/animated-number";
@@ -11,8 +12,8 @@ import { getPanelHref } from "@/lib/admin";
 import { isPointsEnabled } from "@/lib/feature-flags";
 import { userNavLinks } from "@/lib/nav-links";
 import { getUnreadNotificationCount } from "@/lib/notifications";
-import { getPointsHistory } from "@/lib/points";
-import { POINTS_DEFAULT_LIMIT } from "@/lib/validations/points";
+import { getPointsHistory, getPointsLeaderboard } from "@/lib/points";
+import { LEADERBOARD_DEFAULT_LIMIT, POINTS_DEFAULT_LIMIT } from "@/lib/validations/points";
 
 export const metadata: Metadata = {
   title: "Puanlar",
@@ -26,10 +27,11 @@ export default async function PointsPage() {
   if (!session?.user?.id) redirect("/login?callbackUrl=/points");
   const userId = session.user.id;
 
-  const [page, unreadCount, panelHref] = await Promise.all([
+  const [page, unreadCount, panelHref, leaderboard] = await Promise.all([
     getPointsHistory(userId, { limit: POINTS_DEFAULT_LIMIT }),
     getUnreadNotificationCount(userId),
     getPanelHref(userId),
+    getPointsLeaderboard(LEADERBOARD_DEFAULT_LIMIT),
   ]);
 
   return (
@@ -63,6 +65,8 @@ export default async function PointsPage() {
             </p>
           </CardContent>
         </Card>
+
+        <PointsLeaderboard entries={leaderboard} currentUserId={userId} />
 
         {page.items.length > 0 ? (
           <PointsHistory initialPage={page} />
