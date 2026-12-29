@@ -6,6 +6,7 @@ describe("userNavLinks", () => {
   it("normal kullanıcıya Yönetim bağlantısı göstermez", () => {
     const labels = userNavLinks({ panelHref: "/dashboard" }).map((link) => link.label);
     expect(labels).toContain("Panel");
+    expect(labels).toContain("Oturumlar");
     expect(labels).not.toContain("Yönetim");
   });
 

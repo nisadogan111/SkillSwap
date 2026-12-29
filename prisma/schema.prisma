@@ -75,6 +75,10 @@ model User {
   sentMessages         Message[]      @relation("MessageSender")
   notifications        Notification[] @relation("NotificationRecipient")
   actedNotifications   Notification[] @relation("NotificationActor")
+  hostedSessions       SkillSession[] @relation("SessionHost")
+  guestSessions        SkillSession[] @relation("SessionGuest")
+  noShowSessions       SkillSession[] @relation("SessionNoShow")
+  pointsLedger         PointsLedger[]
 
   @@index([createdAt])
   @@index([role])
@@ -146,6 +150,7 @@ model Match {
   conversation  Conversation?
   matchSkills   MatchSkill[]
   notifications Notification[]
+  sessions      SkillSession[]
 
   @@unique([requesterId, receiverId])
   // Faz 12: Durum filtresi + en yeni önce sıralanan geçmiş listesi aynı indeksten okunur.
@@ -232,4 +237,61 @@ model Message {
   @@index([conversationId, createdAt, id])
   @@index([conversationId, readAt])
   @@index([senderId])
+}
+
+// Faz 17: Beceri takası oturumu. Auth oturumundan ayrıdır.
+enum SessionType {
+  ONLINE
+  IN_PERSON
+}
+
+enum SessionStatus {
+  PLANNED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+model SkillSession {
+  id           String        @id @default(cuid())
+  matchId      String
+  hostId       String
+  guestId      String
+  type         SessionType   @default(IN_PERSON)
+  meetingLink  String?       @map("meeting_link")
+  scheduledAt  DateTime
+  status       SessionStatus @default(PLANNED)
+  notes        String?
+  completedAt  DateTime?
+  cancelledAt  DateTime?
+  noShowAt     DateTime?
+  noShowUserId String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  match      Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  host       User  @relation("SessionHost", fields: [hostId], references: [id], onDelete: Cascade)
+  guest      User  @relation("SessionGuest", fields: [guestId], references: [id], onDelete: Cascade)
+  noShowUser User? @relation("SessionNoShow", fields: [noShowUserId], references: [id], onDelete: SetNull)
+
+  @@index([hostId, scheduledAt(sort: Desc)])
+  @@index([guestId, scheduledAt(sort: Desc)])
+  @@index([matchId, status])
+  @@index([status, scheduledAt])
+}
+
+// Faz 18: Puan bakiyesi users tablosuna yazılmaz; toplam bu defterden hesaplanır.
+model PointsLedger {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  amount    Int
+  reason    String
+  refId     String?  @map("ref_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, reason, refId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("points_ledger")
 }

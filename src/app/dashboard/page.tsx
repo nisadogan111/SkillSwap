@@ -25,6 +25,7 @@ import { AnimatedNumber } from "@/components/y2k/animated-number";
 import { CompatibilityRing } from "@/components/y2k/compatibility-ring";
 import { InteractiveCard } from "@/components/y2k/interactive-card";
 import { userIsAdmin } from "@/lib/admin";
+import { isPointsEnabled } from "@/lib/feature-flags";
 import { userNavLinks } from "@/lib/nav-links";
 import { getIncomingPendingCount, getMatchHistory, getMatchStatusCounts } from "@/lib/matches";
 import { getUnreadMessageCount } from "@/lib/messages";
@@ -139,6 +140,14 @@ export default async function DashboardPage() {
             <Button asChild variant="outline">
               <Link href="/messages">Mesajlara git</Link>
             </Button>
+            <Button asChild variant="outline">
+              <Link href="/sessions">Oturumlar</Link>
+            </Button>
+            {isPointsEnabled() ? (
+              <Button asChild variant="outline">
+                <Link href="/points">Puanlar</Link>
+              </Button>
+            ) : null}
             <Button asChild variant="secondary">
               <Link href="/profile">Profilimi düzenle</Link>
             </Button>

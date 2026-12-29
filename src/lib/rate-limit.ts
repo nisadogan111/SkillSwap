@@ -178,3 +178,13 @@ export const ADMIN_RATE_LIMITS = {
   read: { limit: 60, windowMs: 10 * 60 * 1000 },
   mutate: { limit: 40, windowMs: 10 * 60 * 1000 },
 } as const;
+
+export const SESSION_RATE_LIMITS = {
+  create: { limit: 20, windowMs: 10 * 60 * 1000 },
+  read: { limit: 120, windowMs: 10 * 60 * 1000 },
+  mutate: { limit: 40, windowMs: 10 * 60 * 1000 },
+} as const;
+
+export const POINTS_RATE_LIMITS = {
+  read: { limit: 120, windowMs: 10 * 60 * 1000 },
+} as const;

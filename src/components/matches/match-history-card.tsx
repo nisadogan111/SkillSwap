@@ -149,6 +149,13 @@ export function MatchHistoryCard({
         )}
         <div className="flex flex-wrap items-center gap-2">
           {status === "ACCEPTED" ? <OpenConversationButton matchId={match.id} /> : null}
+          {status === "ACCEPTED" ? (
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/sessions/new?matchId=${encodeURIComponent(match.id)}`}>
+                Oturum planla
+              </Link>
+            </Button>
+          ) : null}
           <Button asChild variant="ghost" size="sm">
             <Link href={`/users/${otherUser.id}`}>Profili gör</Link>
           </Button>

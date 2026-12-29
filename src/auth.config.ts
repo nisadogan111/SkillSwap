@@ -13,6 +13,8 @@ export const PROTECTED_ROUTES = [
   "/skills",
   "/matches",
   "/messages",
+  "/sessions",
+  "/points",
   "/admin",
 ];
 

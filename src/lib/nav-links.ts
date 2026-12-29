@@ -1,3 +1,5 @@
+import { isPointsEnabled } from "@/lib/feature-flags";
+
 export type AppNavLink = {
   href: string;
   label: string;
@@ -34,8 +36,14 @@ export function userNavLinks(options?: {
           ? `${options.unreadMessages} okunmamış mesaj`
           : undefined,
     },
-    { href: "/profile", label: "Profil" },
+    { href: "/sessions", label: "Oturumlar" },
   ];
+
+  if (isPointsEnabled()) {
+    links.push({ href: "/points", label: "Puanlar" });
+  }
+
+  links.push({ href: "/profile", label: "Profil" });
 
   if (options?.isAdmin && panelHref !== "/admin") {
     links.unshift({ href: "/admin", label: "Yönetim" });

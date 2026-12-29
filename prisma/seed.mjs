@@ -1,4 +1,4 @@
-import { PrismaClient, SkillType, SkillLevel, MatchStatus, MatchSide } from "@prisma/client";
+import { PrismaClient, SkillType, SkillLevel, MatchStatus, MatchSide, SessionType, SessionStatus } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
@@ -356,6 +356,157 @@ async function main() {
         }))
       );
     }
+  }
+
+  const ayseMertMatch = await prisma.match.findUnique({
+    where: {
+      requesterId_receiverId: {
+        requesterId: users["ayse@skillswap.dev"].id,
+        receiverId: users["mert@skillswap.dev"].id,
+      },
+    },
+  });
+  const canZeynepMatch = await prisma.match.findUnique({
+    where: {
+      requesterId_receiverId: {
+        requesterId: users["can@skillswap.dev"].id,
+        receiverId: users["zeynep@skillswap.dev"].id,
+      },
+    },
+  });
+  const elifAyseMatch = await prisma.match.findUnique({
+    where: {
+      requesterId_receiverId: {
+        requesterId: users["elif@skillswap.dev"].id,
+        receiverId: users["ayse@skillswap.dev"].id,
+      },
+    },
+  });
+  const eceMertMatch = await prisma.match.findUnique({
+    where: {
+      requesterId_receiverId: {
+        requesterId: users["ece@skillswap.dev"].id,
+        receiverId: users["mert@skillswap.dev"].id,
+      },
+    },
+  });
+
+  const sessionSeeds = [
+    ayseMertMatch
+      ? {
+          id: "seed-session-ayse-mert-complete",
+          matchId: ayseMertMatch.id,
+          hostId: users["ayse@skillswap.dev"].id,
+          guestId: users["mert@skillswap.dev"].id,
+          type: SessionType.IN_PERSON,
+          meetingLink: null,
+          scheduledAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+          status: SessionStatus.COMPLETED,
+          notes: "Kadıköy kütüphanesinde Python ve İngilizce çalıştık.",
+          completedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000 + 60 * 60 * 1000),
+        }
+      : null,
+    canZeynepMatch
+      ? {
+          id: "seed-session-can-zeynep-online",
+          matchId: canZeynepMatch.id,
+          hostId: users["can@skillswap.dev"].id,
+          guestId: users["zeynep@skillswap.dev"].id,
+          type: SessionType.ONLINE,
+          meetingLink: "https://meet.jit.si/skillswap-can-zeynep",
+          scheduledAt: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
+          status: SessionStatus.PLANNED,
+          notes: "İlk gitar dersi online olacak.",
+        }
+      : null,
+    elifAyseMatch
+      ? {
+          id: "seed-session-elif-ayse-cancel",
+          matchId: elifAyseMatch.id,
+          hostId: users["elif@skillswap.dev"].id,
+          guestId: users["ayse@skillswap.dev"].id,
+          type: SessionType.IN_PERSON,
+          meetingLink: null,
+          scheduledAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+          status: SessionStatus.CANCELLED,
+          notes: "Program çakışması nedeniyle iptal.",
+          cancelledAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+        }
+      : null,
+    eceMertMatch
+      ? {
+          id: "seed-session-ece-mert-noshow",
+          matchId: eceMertMatch.id,
+          hostId: users["ece@skillswap.dev"].id,
+          guestId: users["mert@skillswap.dev"].id,
+          type: SessionType.IN_PERSON,
+          meetingLink: null,
+          scheduledAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+          status: SessionStatus.NO_SHOW,
+          notes: "Piyano oturumuna gelinmedi.",
+          noShowAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+          noShowUserId: users["mert@skillswap.dev"].id,
+        }
+      : null,
+  ].filter(Boolean);
+
+  for (const item of sessionSeeds) {
+    // Seed oturumu ilk durumuna dönerken sonradan oluşan puan hareketleri temizlenir.
+    await prisma.pointsLedger.deleteMany({
+      where: { OR: [{ refId: item.id }, { refId: { startsWith: `${item.id}:` } }] },
+    });
+    await prisma.skillSession.upsert({
+      where: { id: item.id },
+      update: {
+        type: item.type,
+        meetingLink: item.meetingLink,
+        scheduledAt: item.scheduledAt,
+        status: item.status,
+        notes: item.notes,
+        completedAt: item.completedAt ?? null,
+        cancelledAt: item.cancelledAt ?? null,
+        noShowAt: item.noShowAt ?? null,
+        noShowUserId: item.noShowUserId ?? null,
+      },
+      create: item,
+    });
+  }
+
+  const completedSessionId = "seed-session-ayse-mert-complete";
+  const noShowSessionId = "seed-session-ece-mert-noshow";
+  const ledgerSeeds = [
+    {
+      userId: users["ayse@skillswap.dev"].id,
+      amount: 10,
+      reason: "SESSION_COMPLETED",
+      refId: completedSessionId,
+    },
+    {
+      userId: users["mert@skillswap.dev"].id,
+      amount: 10,
+      reason: "SESSION_COMPLETED",
+      refId: completedSessionId,
+    },
+    {
+      userId: users["mert@skillswap.dev"].id,
+      amount: -5,
+      reason: "SESSION_NO_SHOW",
+      refId: noShowSessionId,
+    },
+  ];
+
+  for (const entry of ledgerSeeds) {
+    await prisma.pointsLedger.upsert({
+      where: {
+        userId_reason_refId: {
+          userId: entry.userId,
+          reason: entry.reason,
+          refId: entry.refId,
+        },
+      },
+      update: { amount: entry.amount },
+      create: entry,
+    });
   }
 
   const demoAyse = await prisma.user.findUnique({

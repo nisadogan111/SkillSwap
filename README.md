@@ -62,6 +62,8 @@ Yerel üretim sunucusu: `npm run build` ardından `npm run start`.
    - `AUTH_SECRET` (en az 32 karakter; yereldekinden farklı üretin)
    - `AUTH_URL` (`https://skill-swap-seven-navy.vercel.app` veya özel alan adı)
    - `AUTH_TRUST_HOST` (`true`)
+   - `ONLINE_SESSIONS` (`true` / `false`)
+   - `POINTS_ENABLED` (`true` / `false`)
 5. Deploy edin. Vercel `vercel-build` betiğini çalıştırır: Prisma Client üretilir, migration'lar uygulanır, Next.js derlenir.
 6. İsteğe bağlı demo veri: yerelde `DIRECT_URL`'i Neon direct adresi yapıp `npm run db:seed` çalıştırın. Canlıda seed şifrelerini değiştirmeyi unutmayın.
 7. Özel alan adı: Vercel → Project → Settings → Domains. SSL otomatik açılır. `AUTH_URL` değerini `https://alanadiniz` yapıp yeniden deploy edin.
@@ -70,6 +72,16 @@ Yerel üretim sunucusu: `npm run build` ardından `npm run start`.
 Supabase kullanıyorsanız pooler (6543, `pgbouncer=true`) adresini `DATABASE_URL`, doğrudan 5432 adresini `DIRECT_URL` yapın.
 
 Canlı kontrol: `https://<alan>/api/health/db` → `{ "ok": true, "database": "connected" }`.
+
+## Faz 17-18
+
+1-16 korundu, 17-18 eklendi.
+
+- **Faz 17:** Kabul edilmiş eşleşmelerde yüz yüze veya online oturum planlanır. Online oturumda Zoom / Meet / Jitsi gibi harici bir `https` link zorunludur. Görüşme uygulamaya gömülmez.
+- **Faz 18:** Puanlar `points_ledger` tablosunda tutulur. Kullanıcı bakiyesi bu defterden hesaplanır. Tamamlanan oturum her iki tarafa +10 puan yazar. Aynı iki kişi 7 günde en fazla 2 kez tamamlanma puanı alabilir. Aynı oturum için mükerrer puan yazılmaz. Tamamlanmış oturum iptal edilirse yazılmış puanlar geri alınır; gelinmeyen oturumda gelmeyen tarafa -5 uygulanır.
+- Bayraklar: `ONLINE_SESSIONS`, `POINTS_ENABLED` (tanımsızsa açık). Ayrıntı için `.env.example`, [faz-17.md](./faz-17.md) ve [faz-18.md](./faz-18.md).
+
+Oturumlar: `/sessions` · Puan geçmişi: `/points`
 
 ## Klasör yapısı
 
