@@ -7,6 +7,9 @@ const ORIGINAL = {
   VERCEL_ENV: process.env.VERCEL_ENV,
   VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
   VERCEL_URL: process.env.VERCEL_URL,
+  URL: process.env.URL,
+  DEPLOY_PRIME_URL: process.env.DEPLOY_PRIME_URL,
+  DEPLOY_URL: process.env.DEPLOY_URL,
 };
 
 afterEach(() => {
@@ -27,5 +30,14 @@ describe("resolveAuthUrl", () => {
     process.env.VERCEL_ENV = "production";
     process.env.VERCEL_PROJECT_PRODUCTION_URL = "skill-swap-seven-navy.vercel.app";
     expect(resolveAuthUrl()).toBe("https://skill-swap-seven-navy.vercel.app");
+  });
+
+  it("Netlify URL ortam değişkeninden canlı adresi üretir", () => {
+    delete process.env.AUTH_URL;
+    delete process.env.VERCEL_ENV;
+    delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    delete process.env.VERCEL_URL;
+    process.env.URL = "https://skillswap-demo.netlify.app/";
+    expect(resolveAuthUrl()).toBe("https://skillswap-demo.netlify.app");
   });
 });

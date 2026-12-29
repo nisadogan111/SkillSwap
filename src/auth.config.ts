@@ -30,8 +30,8 @@ function matchesRoute(pathname: string, routes: string[]) {
 }
 
 export const authConfig = {
-  // Vercel ve özel alan adında Host başlığına güvenilir.
-  // Production AUTH_URL: https://skill-swap-seven-navy.vercel.app
+  // Vercel, Netlify ve özel alan adında Host başlığına güvenilir.
+  // AUTH_TRUST_HOST=true ile birlikte kullanılır.
   trustHost: true,
   pages: {
     signIn: "/login",

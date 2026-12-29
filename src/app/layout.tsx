@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Syne } from "next/font/google";
 
+import { InstallPrompt } from "@/components/pwa/install-prompt";
+import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import { ToastProvider } from "@/components/ui/toast";
 import { AtmosphereBackground } from "@/components/y2k/atmosphere-background";
 import { getSiteUrl } from "@/lib/site-url";
@@ -27,12 +29,24 @@ export const metadata: Metadata = {
   },
   description:
     "Bildiğin beceriyi paylaş, öğrenmek istediğini takas et. SkillSwap, insanların becerilerini birbiriyle takas ettiği bir platformdur.",
+  applicationName: "SkillSwap",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "SkillSwap",
+  },
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/favicon.ico", sizes: "any" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/apple-icon.png", type: "image/png" }],
+    apple: [
+      { url: "/apple-icon.png", type: "image/png" },
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
 
@@ -64,6 +78,8 @@ export default function RootLayout({
         <div className="relative z-10">
           <ToastProvider>{children}</ToastProvider>
         </div>
+        <ServiceWorkerRegister />
+        <InstallPrompt />
       </body>
     </html>
   );

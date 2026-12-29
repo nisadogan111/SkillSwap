@@ -62,4 +62,21 @@ test.describe("Herkese açık sayfalar", () => {
     await page.getByRole("button", { name: "Göster" }).click();
     await expect(password).toHaveAttribute("type", "text");
   });
+
+  test("PWA manifest, ikonlar ve service worker sunulur", async ({ request }) => {
+    const manifest = await request.get("/manifest.webmanifest");
+    expect(manifest.ok()).toBeTruthy();
+    const body = await manifest.json();
+    expect(body.name).toBe("SkillSwap");
+    expect(body.display).toBe("standalone");
+    expect(body.icons?.length).toBeGreaterThanOrEqual(2);
+
+    const icon = await request.get("/icons/icon-192.png");
+    expect(icon.ok()).toBeTruthy();
+    expect(icon.headers()["content-type"]).toMatch(/image\/png/);
+
+    const worker = await request.get("/sw.js");
+    expect(worker.ok()).toBeTruthy();
+    expect(await worker.text()).toContain("skillswap-pwa-v1");
+  });
 });

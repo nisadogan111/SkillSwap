@@ -4,8 +4,16 @@ function stripTrailingSlash(value: string) {
   return value.replace(/\/$/, "");
 }
 
+function firstHttpsUrl(...values: Array<string | undefined>) {
+  for (const value of values) {
+    if (!value) continue;
+    return stripTrailingSlash(value);
+  }
+  return null;
+}
+
 // NextAuth v5, AUTH_URL yoksa Host başlığına güvenir (trustHost).
-// Vercel production'da kanonik canlı adres yoksa giriş callback'i domain sapması yaşayabilir.
+// Vercel/Netlify production'da kanonik canlı adres yoksa giriş callback'i domain sapması yaşayabilir.
 export function resolveAuthUrl() {
   if (process.env.AUTH_URL) {
     return stripTrailingSlash(process.env.AUTH_URL);
@@ -20,6 +28,15 @@ export function resolveAuthUrl() {
 
   if (process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL}`;
+  }
+
+  const netlifyUrl = firstHttpsUrl(
+    process.env.URL,
+    process.env.DEPLOY_PRIME_URL,
+    process.env.DEPLOY_URL
+  );
+  if (netlifyUrl) {
+    return netlifyUrl;
   }
 
   return "http://localhost:3000";

@@ -11,6 +11,7 @@ test.describe("OWASP A05 — güvenlik başlıkları", () => {
     expect(headers["permissions-policy"]).toContain("camera=()");
     expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
     expect(headers["content-security-policy"]).toContain("object-src 'none'");
+    expect(headers["content-security-policy"]).toContain("worker-src 'self'");
     // Sunucu teknolojisi sızdırılmaz.
     expect(headers["x-powered-by"]).toBeUndefined();
   });
